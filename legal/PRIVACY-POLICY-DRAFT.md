@@ -2,7 +2,7 @@
 
 > This is a source-informed working draft, not legal advice and not ready to publish. The site owner must fill every bracketed field, verify the actual production configuration and vendor terms, and obtain appropriate legal review before making it public.
 
-**Last draft review:** 31 October 2026  
+**Last draft review:** 23 December 2026\
 **Service:** FrameRate Studio  
 **Operator:** [LEGAL NAME / BUSINESS NAME]  
 **Contact:** [PRIVACY CONTACT EMAIL AND POSTAL ADDRESS]  
@@ -27,13 +27,13 @@ The application uses browser local storage and IndexedDB for local settings and 
 - **AI providers:** when a visitor explicitly requests AI-assisted writing or Taste Lab AI ranking, relevant prompts and selected film/review context are sent to the provider selected in the app. Taste Lab currently limits the ranking input to up to 12 review excerpts and up to 18 candidate film summaries. AI providers process requests under their own terms and privacy policies.
 - **YouTube:** trailer playback is embedded from YouTube's privacy-enhanced host when a trailer is available. Opening YouTube links transfers the visitor to YouTube.
 - **Letterboxd RSS relays:** the optional public RSS importer currently tries third-party CORS/RSS relay services. Those relay operators may receive the public feed URL and request metadata. Visitors who do not want to send a feed URL to those services should use the ZIP/CSV importer instead.
-- **Other assets/services:** the pages load fonts and some browser libraries from third-party CDNs. The movie search code may also use the iTunes Search API as a fallback catalogue source.
+- **Other assets/services:** the pages load Google Fonts; the revised release bundles its JavaScript libraries and compiled CSS locally. The movie search code may also use the iTunes Search API as a fallback catalogue source.
 
 The exact vendors, configuration, and terms must be rechecked by the operator before publication.
 
 ## 3. Local storage and cloud synchronization
 
-Guest data is held in the browser profile where it was created. Clearing browser site data may remove locally stored information. Signed-in accounts synchronize only the explicit application data allow-list to the configured Supabase project. Taste Lab feedback, filters, and language preference are included in the account synchronization allow-list; derived caches and recommendation batches are not treated as the source of truth.
+Guest data is held in the browser profile where it was created. Clearing browser site data may remove locally stored information. Signed-in accounts synchronize only the explicit application data allow-list to the configured Supabase project. Taste Lab feedback, filters, and language preference are included in the account synchronization allow-list; derived caches, recommendation batches and optional starter-film ratings stay in the corresponding local browser profile.
 
 ## 4. AI and API credentials
 
@@ -49,7 +49,7 @@ The current application source does not expose a complete self-service account-d
 
 ## 6. Security
 
-The project uses Supabase row-level security for account data, a separate server-side credential vault, encryption for saved provider credentials, origin checks and request limits on its Edge Functions, and baseline response headers. These controls reduce risk but cannot guarantee absolute security. The operator should complete production security testing and maintain secret-management procedures.
+The project uses Supabase row-level security for account data, a separate server-side credential vault, encryption for saved provider credentials, origin checks and request limits on its Edge Functions, and proposed strict Content Security Policy and baseline response headers. The deployment must be checked to confirm those headers are actually served. These controls reduce risk but cannot guarantee absolute security. The operator should complete production security testing and maintain secret-management procedures.
 
 ## 7. Children and age-related requirements
 

@@ -941,6 +941,7 @@ button:not(:disabled):active { transform: translateY(1px) scale(.985); }
   position: fixed; inset: 0; z-index: 10050; display: flex; align-items: center; justify-content: center;
   padding: 20px; overscroll-behavior: contain;
 }
+.fr-auth-overlay.hidden { display: none; }
 .fr-auth-backdrop {
   position: absolute; inset: 0; width: 100%; height: 100%; border: 0; cursor: default;
   background: rgba(3, 5, 8, .82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -985,6 +986,7 @@ button:not(:disabled):active { transform: translateY(1px) scale(.985); }
 .fr-auth-footer { display: flex; justify-content: center; align-items: center; gap: 7px; padding-top: 17px; margin-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 9px; font-family: 'JetBrains Mono', monospace; }
 .fr-auth-footer-dot, .fr-auth-cloud-pill span { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #00c853; box-shadow: 0 0 10px rgba(0,200,83,.4); }
 .fr-auth-notice { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; border: 1px solid rgba(255,128,0,.34); border-radius: 13px; background: rgba(255,128,0,.08); padding: 12px; color: var(--text-secondary); font-size: 10px; line-height: 1.6; }
+.fr-auth-notice.hidden { display: none; }
 .fr-auth-notice strong { color: var(--accent-primary); font-size: 11px; }
 .fr-auth-notice code { font-size: 10px; color: var(--text-primary); }
 .fr-auth-user-card { display: flex; align-items: center; gap: 11px; padding: 14px; border-radius: 16px; background: var(--bg-subcard); border: 1px solid var(--border-color); }

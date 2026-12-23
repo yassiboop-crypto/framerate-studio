@@ -3,14 +3,33 @@
 const REVIEW=window.TasteReviewAnalyzer,GENRES=window.TasteProfileBuilder.genreNames;
 const PRIOR_RATING=6.3,PRIOR_VOTES=400;
 function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
-function normalizeTitle(v){return REVIEW.normalizeText(v).replace(/[^a-z0-9]+/g,' ').trim();}
-function titleYearKey(x){return normalizeTitle(x&&x.title)+'|'+String(x&&x.year||String(x&&x.release_date||'').slice(0,4));}
+function normalizeTitle(v){return REVIEW.normalizeText(String(v??'').normalize('NFKC')).replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();}
+function filmYear(x){const y=String(x&& (x.year||x.release_date)||'').slice(0,4);return /^\d{4}$/.test(y)?y:'';}
+function filmId(x){const raw=String(x&&(x.tmdb_id||x.tmdbId||x.id)||'');return /^(?:tmdb:)?\d+$/.test(raw)?raw.replace(/^tmdb:/,''):'';}
+function titleYearKey(x){return normalizeTitle(x&&x.title)+'|'+filmYear(x);}
 function buildSeenSet(library,watchlist,feedback){
  const seen=new Set();
- (library||[]).forEach(x=>{if(x&&x.title)seen.add(normalizeTitle(x.title));});
- (watchlist||[]).forEach(x=>{if(x&&x.title)seen.add(normalizeTitle(x.title));});
- (feedback||[]).forEach(x=>{if(x&&x.title&&(x.action==='already-watched'||x.action==='not-for-me'))seen.add(normalizeTitle(x.title));});
+ const add=x=>{
+  if(!x)return;
+  const id=filmId(x),title=normalizeTitle(x.title),year=filmYear(x);
+  if(id)seen.add('id:'+id);
+  if(title){seen.add('title:'+title+'|'+year);seen.add('any:'+title);}
+ };
+ (library||[]).forEach(add);
+ (watchlist||[]).forEach(add);
+ (feedback||[]).filter(x=>x&&(x.action==='already-watched'||x.action==='not-for-me')).forEach(add);
  return seen;
+}
+function wasSeen(movie,seen){
+ const id=filmId(movie),year=filmYear(movie),titles=[normalizeTitle(movie.title),normalizeTitle(movie.original_title)].filter(Boolean);
+ return Boolean(id&&seen.has('id:'+id)||titles.some(title=>seen.has('title:'+title+'|'+year)||seen.has('title:'+title+'|')||(!year&&seen.has('any:'+title))));
+}
+function hasTasteSignals(profile,feedback){
+ const p=profile||{};
+ // A watched list alone is not an inferred preference; only actual learned
+ // signals or a positive genre feedback can personalize local ranking.
+ return [p.genreWeights,p.themeWeights,p.tagWeights].some(weights=>Object.values(weights||{}).some(x=>Math.abs(Number(x&&x.score)||0)>=.05))||
+  (feedback||[]).some(x=>x&&x.action==='more-like-this'&&Array.isArray(x.genre_ids)&&x.genre_ids.length>0);
 }
 function genreFit(movie,profile){
  const weights=profile&&profile.genreWeights||{},ids=(movie.genre_ids||[]).map(String);
@@ -24,12 +43,13 @@ function genreFit(movie,profile){
  return clamp(.5+posMean*.44-negMean*.36,.04,.96);
 }
 function tagFit(movie,profile){
- const weights=profile&&profile.tagWeights||{},text=REVIEW.normalizeText(String(movie.title||'')+' '+String(movie.overview||''));
+ const weights=profile&&profile.tagWeights||{},text=REVIEW.normalizeText((String(movie.title||'')+' '+String(movie.overview||'')).normalize('NFKC')).replace(/\s+/g,' ');
  let positive=0,negative=0,matched=0;const likedTags=[],avoidedTags=[];
  Object.entries(weights).forEach(([raw,item])=>{
-  const tag=REVIEW.normalizeText(raw).trim();
+  const tag=REVIEW.normalizeText(String(raw).normalize('NFKC')).trim().replace(/\s+/g,' ');
   if(!tag||tag.length<2||tag.length>48)return;
-  const found=tag.includes(' ')?text.includes(tag):new RegExp('(^|[^a-z0-9])'+tag.replace(/[.*+?^${}()|[\]\\]/g,'\\function qualityFit(movie){')+'([^a-z0-9]|$)').test(text);
+  const escaped=tag.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const found=new RegExp('(^|[^\\p{L}\\p{N}\\p{M}])'+escaped+'([^\\p{L}\\p{N}\\p{M}]|$)','u').test(text);
   if(!found)return;
   const score=Number(item&&item.score)||0,evidence=Math.max(1,Number(item&&item.evidence)||1);
   if(Math.abs(score)<.08)return;
@@ -60,7 +80,7 @@ function genreSimilarity(a,b){
 }
 function rank(candidates,context){
  const c=context||{},profile=c.profile||{},mode=c.mode||'balanced',feedback=c.feedback||[];
- const seen=buildSeenSet(c.library,c.watchlist,feedback),all=Array.isArray(candidates)?candidates:[];
+ const personalized=hasTasteSignals(profile,feedback),seen=buildSeenSet(c.library,c.watchlist,feedback),all=Array.isArray(candidates)?candidates:[];
  const maxPop=Math.max(1,...all.map(m=>Number(m&&m.popularity)||0));
  const weights=mode==='comfort'
   ?{genre:.57,theme:.15,tags:.12,quality:.10,popular:.04,novelty:.02,diversity:.07}
@@ -70,12 +90,12 @@ function rank(candidates,context){
  const deduped=[],seenIds=new Set(),seenTitleYears=new Set();
  all.forEach(m=>{
   if(!m||!m.title)return;
-  const id=String(m.id||''),title=normalizeTitle(m.title),yr=String(m.release_date||'').slice(0,4);
+  const id=filmId(m),title=normalizeTitle(m.title);
   if(id&&seenIds.has(id))return;
-  const titleKey=title+'|'+yr;
+  const titleKey=titleYearKey(m);
   if(title&&seenTitleYears.has(titleKey))return;
-  seenIds.add(id);seenTitleYears.add(titleKey);
-  if(seen.has(title))return;
+  if(wasSeen(m,seen))return;
+  if(id)seenIds.add(id);if(title)seenTitleYears.add(titleKey);
   deduped.push(m);
  });
  const scored=deduped.map(m=>{
@@ -103,19 +123,19 @@ function rank(candidates,context){
   const knownPositive=genreSignals.some(x=>Number(x.weight.score)>=.15);
   const novelty=genreSignals.length?(knownPositive?.34:.84):.60;
   const fb=feedbackBoost(m,feedback);
-  const score=clamp(weights.genre*gf+weights.theme*theme.score+weights.tags*tag.score+weights.quality*quality+weights.popular*popularity+weights.novelty*novelty+fb+focusBoost-avoidPenalty,0,1);
+  const score=clamp(!personalized?(.8*quality+.2*popularity+focusBoost-avoidPenalty):weights.genre*gf+weights.theme*theme.score+weights.tags*tag.score+weights.quality*quality+weights.popular*popularity+weights.novelty*novelty+fb+focusBoost-avoidPenalty,0,1);
   const reasons=[];
   if(positiveGenres.length)reasons.push('Your ratings favor '+positiveGenres.join(' and ')+'.');
   if(theme.positiveMatches.length)reasons.push('Its synopsis overlaps with themes you respond to: '+theme.positiveMatches.slice(0,2).join(', ')+'.');
   if(tag.positiveMatches.length)reasons.push('Matches your positively rated Letterboxd tags: '+tag.positiveMatches.slice(0,2).join(', ')+'.');
   if(tag.negativeMatches.length)reasons.push('Lowered because its synopsis matches tags linked to lower-rated films: '+tag.negativeMatches.slice(0,2).join(', ')+'.');
   if(focusedAspectHit)reasons.push('Matches the film element you chose to prioritize.');
-  if(avoidedAspectHit)reasons.push('Ranked lower because it matches an element you usually criticize.');
+  if(avoidedAspectHit)reasons.push('Ranked lower because it matches an element you chose to avoid.');
   if(focusThemeHit)reasons.push('Matches the theme you selected to explore.');
-  if(mode==='explore'&&!knownPositive)reasons.push('A deliberate step outside your strongest genre signals.');
+  if(personalized&&mode==='explore'&&!knownPositive)reasons.push('A deliberate step outside your strongest genre signals.');
   if(Number(m.vote_count)>=1000&&Number(m.vote_average)>=7.0)reasons.push('A well-established audience rating supports this pick.');
-  if(!reasons.length)reasons.push(profile.libraryCount?'A fresh candidate ranked from your taste profile and audience signals.':'A discovery starter. Import your Letterboxd history for personal taste signals.');
-  return Object.assign({},m,{_tasteScore:score,_tasteFit:Math.round(score*100),_tasteGenres:ids.map(id=>GENRES[id]).filter(Boolean),_tasteReasons:reasons,_scoreParts:{genre:gf,theme:theme.score,tags:tag.score,quality,popularity,novelty,feedback:fb,focusBoost,avoidPenalty},_positiveGenres:positiveGenres});
+  if(!reasons.length)reasons.push(personalized?'A fresh candidate ranked from your taste profile and audience signals.':'A discovery starter. Import your Letterboxd history for personal taste signals.');
+  return Object.assign({},m,{_tasteScore:score,_tasteFit:personalized?Math.round(score*100):null,_tastePersonalized:personalized,_tasteGenres:ids.map(id=>GENRES[id]).filter(Boolean),_tasteReasons:reasons,_scoreParts:{genre:gf,theme:theme.score,tags:tag.score,quality,popularity,novelty,feedback:fb,focusBoost,avoidPenalty},_positiveGenres:positiveGenres});
  }).sort((a,b)=>b._tasteScore-a._tasteScore);
  // Greedy re-ranking: keep relevance high while stopping the first screen from becoming
  // a list of near-identical genre combinations.
@@ -135,5 +155,5 @@ function rank(candidates,context){
  }
  return selected;
 }
-window.TasteRecommender={rank,buildSeenSet,normalizeTitle,genreSimilarity,qualityFit};
+window.TasteRecommender={rank,buildSeenSet,normalizeTitle,titleYearKey,filmId,wasSeen,hasTasteSignals,genreSimilarity,qualityFit};
 })();

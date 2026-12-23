@@ -6,6 +6,12 @@
   const DB_NAME = 'framerate-library-v1';
   const STORE_NAME = 'libraries';
   const DB_VERSION = 1;
+  const mutationVersions = new Map();
+  function startMutation(scope) {
+    const version = (mutationVersions.get(scope) || 0) + 1;
+    mutationVersions.set(scope, version);
+    return () => mutationVersions.get(scope) === version;
+  }
 
   function currentScope() {
     const auth = window.FrameRateAuth;
@@ -47,15 +53,19 @@
     });
   }
 
-  async function get() {
+  function currentResetMarker() {
+    return window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0;
+  }
+
+  async function get(scope = currentScope(), resetMarker = currentResetMarker()) {
     const db = await openDatabase();
     try {
       return await new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, 'readonly');
-        const request = transaction.objectStore(STORE_NAME).get(currentScope());
+        const request = transaction.objectStore(STORE_NAME).get(scope);
         request.onsuccess = () => {
           const record = request.result;
-          resolve(record && Array.isArray(record.rows) ? record.rows : null);
+          resolve(record && (record.resetMarker || 0) === resetMarker && Array.isArray(record.rows) ? record.rows : null);
         };
         request.onerror = () => reject(request.error || new Error('Could not read the local Letterboxd library.'));
         transaction.onabort = () => reject(transaction.error || new Error('The local library read was interrupted.'));
@@ -65,14 +75,17 @@
     }
   }
 
-  async function set(rows) {
+  async function set(rows, scope = currentScope(), resetMarker = currentResetMarker()) {
     if (!Array.isArray(rows)) throw new TypeError('The Letterboxd library must be an array.');
+    const isLatest = startMutation(scope);
     const db = await openDatabase();
     try {
+      if (!isLatest() || (scope === currentScope() && currentResetMarker() !== resetMarker)) return false;
       await new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, 'readwrite');
         transaction.objectStore(STORE_NAME).put({
-          scope: currentScope(),
+          scope,
+          resetMarker,
           rows,
           count: rows.length,
           updatedAt: new Date().toISOString()
@@ -87,12 +100,21 @@
     }
   }
 
-  async function clear() {
+  async function clear(scope = currentScope(), resetMarker = 0) {
+    const isLatest = startMutation(scope);
     const db = await openDatabase();
     try {
+      if (!isLatest()) return false;
       await new Promise((resolve, reject) => {
         const transaction = db.transaction(STORE_NAME, 'readwrite');
-        transaction.objectStore(STORE_NAME).delete(currentScope());
+        const store = transaction.objectStore(STORE_NAME);
+        if (!resetMarker) store.delete(scope);
+        else {
+          const request = store.get(scope);
+          request.onsuccess = () => {
+            if ((request.result?.resetMarker || 0) < resetMarker) store.delete(scope);
+          };
+        }
         transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error || new Error('Could not clear the local Letterboxd library.'));
         transaction.onabort = () => reject(transaction.error || new Error('The local library clear was interrupted.'));

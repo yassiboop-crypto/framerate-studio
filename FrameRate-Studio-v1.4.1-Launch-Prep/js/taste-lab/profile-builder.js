@@ -9,13 +9,13 @@ function hashSource(rows){
  (Array.isArray(rows)?rows:[]).forEach(x=>{
   add(x&&x.title);add(x&&x.year);add(x&&x.rating);add(x&&x.liked?1:0);
   add(x&&x.rewatch?1:0);add(x&&x.watchedDate);add(x&&x.uri);
-  add(x&&x.review);
+  add(x&&x.review);add(x&&x.starter?1:0);(Array.isArray(x&&x.genre_ids)?x.genre_ids:[]).forEach(add);
   (Array.isArray(x&&x.tags)?x.tags:[]).forEach(add);
   add('|');
  });
  return(h>>>0).toString(16);
 }
-function norm(t){return window.TasteReviewAnalyzer.normalizeText(t).replace(/[^a-z0-9]+/g,' ').trim();}
+function norm(t){return window.TasteReviewAnalyzer.normalizeText(String(t??'').normalize('NFKC')).replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();}
 function similarity(a,b){const x=norm(a),y=norm(b);if(!x||!y)return 0;if(x===y)return 1;const xs=new Set(x.split(' ')),ys=new Set(y.split(' ')),n=[...xs].filter(t=>ys.has(t)).length,u=new Set([...xs,...ys]).size;return u?n/u:0;}
 function sampleRows(rows){
  const rated=rows.filter(x=>Number(x.rating)>0&&Number(x.rating)<=5);
@@ -42,7 +42,7 @@ function buildTagWeights(rows){
  (rows||[]).forEach(row=>{
   const signal=window.TasteReviewAnalyzer.ratingSignal(row);
   const tags=Array.isArray(row&&row.tags)?row.tags:[];
-  const unique=new Set(tags.map(tag=>norm(tag)).filter(tag=>tag.length>=2&&tag.length<=48));
+  const unique=new Set(tags.map(tag=>window.TasteReviewAnalyzer.normalizeText(String(tag??'').normalize('NFKC')).trim().replace(/\s+/g,' ')).filter(tag=>tag.length>=2&&tag.length<=48));
   unique.forEach(tag=>{
    const item=totals.get(tag)||{sum:0,evidence:0,positive:0,negative:0};
    item.sum+=signal;item.evidence++;
@@ -62,18 +62,20 @@ async function search(title){
   return !r.error&&Array.isArray(r.data&&r.data.results)?r.data.results:[];
  }catch(_){return[];}
 }
-async function resolveGenres(rows){
+async function resolveGenres(rows,isCurrent=()=>true){
  const sample=sampleRows(rows),totals={};
- if(!sample.length||!window.FrameRateAuth?.client)return{};
+ if(!sample.length)return{};
  for(let i=0;i<sample.length;i+=3){
+  if(!isCurrent())return{};
   const out=await Promise.all(sample.slice(i,i+3).map(async row=>{
+   if(row.starter&&Array.isArray(row.genre_ids))return {movie:row,signal:window.TasteReviewAnalyzer.ratingSignal(row)};
    const list=await search(row.title);if(!list.length)return null;
    const year=String(row.year||'').slice(0,4);let best=null,bestSimilarity=0,bestYearMatch=false;
    list.forEach(movie=>{
-    const movieTitle=movie.title||movie.original_title||'';
-    const titleScore=similarity(row.title,movieTitle);
+    const titleScore=Math.max(similarity(row.title,movie.title),similarity(row.title,movie.original_title));
     const movieYear=String(movie.release_date||'').slice(0,4);
     const yearMatch=Boolean(year&&movieYear&&year===movieYear);
+    if(year&&movieYear&&!yearMatch)return;
     const score=titleScore+(yearMatch?.2:0);
     if(score>bestSimilarity){bestSimilarity=score;best=movie;bestYearMatch=yearMatch;}
    });
@@ -105,14 +107,15 @@ function ratingStats(rows){
  return{average:rated.length?Number((total/rated.length).toFixed(2)):0,distribution};
 }
 async function build(input,options){
+ const isCurrent=options&&options.isCurrent||(()=>true);
  const rows=Array.isArray(input)?input:[],force=Boolean(options&&options.force),hash=hashSource(rows);
  const cache=parseObject(localStorage.getItem(KEY)),hasClient=Boolean(window.FrameRateAuth&&window.FrameRateAuth.client);
- if(!force&&cache.version===2&&cache.sourceHash===hash&&cache.genreWeights&&(cache.genreEnrichmentAttempted||!hasClient||!rows.length))return cache;
+ if(!force&&cache.version===3&&cache.sourceHash===hash&&cache.genreWeights&&(cache.genreEnrichmentAttempted||!hasClient||!rows.length))return cache;
  const review=window.TasteReviewAnalyzer.analyzeLibrary(rows);
  const ratings=rows.filter(x=>Number(x.rating)>0&&Number(x.rating)<=5);
- const ratingSummary=ratingStats(rows),genres=await resolveGenres(rows),tagWeights=buildTagWeights(rows);
+ const ratingSummary=ratingStats(rows),genres=await resolveGenres(rows,isCurrent),tagWeights=buildTagWeights(rows);
  const p={
-  version:2,sourceHash:hash,builtAt:new Date().toISOString(),
+  version:3,sourceHash:hash,builtAt:new Date().toISOString(),
   genreEnrichmentAttempted:hasClient,genreSampleCount:sampleRows(rows).length,
   libraryCount:rows.length,ratedCount:ratings.length,reviewCount:review.reviewCount,
   likedCount:rows.filter(x=>Boolean(x.liked)).length,
@@ -124,7 +127,7 @@ async function build(input,options){
   averageReviewSentiment:review.averageReviewSentiment,
   confidence:ratings.length>=20||review.reviewCount>=12?'Developing a strong pattern':(ratings.length>=5||review.reviewCount>=3?'Emerging pattern':'Early signals')
  };
- try{localStorage.setItem(KEY,JSON.stringify(p));}
+ try{if(isCurrent())localStorage.setItem(KEY,JSON.stringify(p));}
  catch(error){console.warn('[Taste Lab] Could not cache profile:',error);}
  return p;
 }

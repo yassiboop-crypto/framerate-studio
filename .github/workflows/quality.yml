@@ -21,6 +21,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install pinned dependencies
+        working-directory: FrameRate-Studio-v1.4.1-Launch-Prep
+        run: npm ci --ignore-scripts
+      - name: Verify reproducible browser assets
+        working-directory: FrameRate-Studio-v1.4.1-Launch-Prep
+        run: npm run build:assets && git diff --exit-code -- css/tailwind.generated.css vendor/
       - name: Run project checks and regression tests
         working-directory: FrameRate-Studio-v1.4.1-Launch-Prep
         run: npm run check

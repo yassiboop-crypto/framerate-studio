@@ -9,36 +9,13 @@
   <meta name="color-scheme" content="dark light" />
   <title>FrameRate Studio — Every Film. A Point Of View.</title>
 
-  <!-- Tailwind CSS, Google Fonts & JSZip -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" data-jszip="true"></script>
+  <!-- Compiled CSS, Google Fonts & pinned local JSZip -->
+  <link rel="stylesheet" href="css/tailwind.generated.css?v=20261223-stability-1" />
+  <script src="vendor/jszip.min.js" data-jszip="true"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Alexandria:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            noir: '#07080a',
-            surface: '#0f1217',
-            card: '#151922',
-            border: '#232b38',
-            frOrange: '#ff5522',
-            frAmber: '#ff8000',
-            frBlueLight: '#40bcf4',
-            frBlueDark: '#365d7e',
-            lbGreen: '#00e054'
-          },
-          fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Alexandria', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="css/styles.css" />
+
+  <link rel="stylesheet" href="css/styles.css?v=20261223-stability-1" />
 </head>
 <body class="min-h-screen selection:bg-frOrange selection:text-white flex flex-col justify-between transition-colors duration-300">
   <a class="fr-skip-link" href="#main-content">Skip to main content</a>
@@ -55,7 +32,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Logo: FrameRate -->
-      <button type="button" aria-label="FrameRate Studio home" class="flex items-center gap-3 cursor-pointer select-none group bg-transparent border-0 p-0 text-left" onclick="App.goToStep(1)">
+      <button type="button" aria-label="FrameRate Studio home" class="flex items-center gap-3 cursor-pointer select-none group bg-transparent border-0 p-0 text-left" data-fr-click="click-App-goToStep-1">
         <svg class="h-9 sm:h-10 w-auto transition-transform duration-300 group-hover:scale-[1.02]" viewBox="0 0 485 110" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="5" y="10" width="34" height="90" rx="6" class="logo-filmstrip"/>
           <rect x="13" y="18" width="18" height="12" rx="3" class="logo-sprocket"/>
@@ -79,19 +56,19 @@
 
       <!-- Navigation Step Tabs -->
       <nav class="flex items-center gap-1.5 p-1 rounded-2xl theme-nav-pill text-xs font-bold overflow-x-auto max-w-full">
-        <button onclick="App.goToStep(1)" id="stepTab-1" class="tab-active px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <button data-fr-click="click-App-goToStep-1" id="stepTab-1" class="tab-active px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
           <span class="step-badge w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono">1</span>
           <span data-i18n="nav_film">Film & Details</span>
         </button>
-        <button onclick="App.goToStep(2)" id="stepTab-2" class="tab-inactive px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <button data-fr-click="click-App-goToStep-2" id="stepTab-2" class="tab-inactive px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
           <span class="step-badge w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono">2</span>
           <span data-i18n="nav_rating">Rating & Verdict</span>
         </button>
-        <button onclick="App.goToStep(3)" id="stepTab-3" class="tab-inactive px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <button data-fr-click="click-App-goToStep-3" id="stepTab-3" class="tab-inactive px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
           <span class="step-badge w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono">3</span>
           <span data-i18n="nav_breakdown">Cinematic Breakdown</span>
         </button>
-        <button onclick="App.goToStep(4)" id="stepTab-4" class="tab-inactive px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <button data-fr-click="click-App-goToStep-4" id="stepTab-4" class="tab-inactive px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
           <span class="step-badge w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono">4</span>
           <span data-i18n="nav_studio">AI Studio & Card</span>
         </button>
@@ -105,22 +82,22 @@
               <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
             </svg>
             <span class="theme-text-muted text-[10px] font-mono uppercase">Light</span>
-            <input id="backdropIntensitySlider" type="range" aria-label="Backdrop brightness" min="0" max="100" value="70" oninput="App.setBackdropIntensity(this.value)" class="w-14 accent-frOrange cursor-pointer h-1 rounded-lg">
+            <input id="backdropIntensitySlider" type="range" aria-label="Backdrop brightness" min="0" max="100" value="70" data-fr-input="input-App-setBackdropIntensity-this-value" class="w-14 accent-frOrange cursor-pointer h-1 rounded-lg">
           </div>
           <div class="h-3 w-[1px] bg-white/15"></div>
           <div class="flex items-center gap-1.5" title="Reduce Blur down to 0px">
             <span class="theme-text-muted text-[10px] font-mono uppercase">Blur</span>
-            <input id="backdropBlurSlider" type="range" aria-label="Backdrop blur" min="0" max="28" value="6" oninput="App.setBackdropBlur(this.value)" class="w-14 accent-lbGreen cursor-pointer h-1 rounded-lg">
+            <input id="backdropBlurSlider" type="range" aria-label="Backdrop blur" min="0" max="28" value="6" data-fr-input="input-App-setBackdropBlur-this-value" class="w-14 accent-lbGreen cursor-pointer h-1 rounded-lg">
             <span id="blurValueLabel" class="text-[10px] font-mono text-lbGreen w-6">6px</span>
           </div>
         </div>
 
         <a id="frTasteLabBtn" href="taste-lab.html" class="fr-taste-lab-header-btn shrink-0 px-3 py-2 rounded-xl transition flex items-center gap-2 text-xs font-bold" title="Discover films based on your personal taste" aria-label="Open Taste Lab"><span aria-hidden="true">✧</span><span class="fr-taste-lab-label">Taste Lab</span></a>
-        <button id="frMyCinemaBtn" type="button" onclick="CinemaLibrary.open('watchlist')" class="fr-my-cinema-header-btn shrink-0 px-3 py-2 rounded-xl transition flex items-center gap-2 text-xs font-bold" title="Open your watchlist and film stats" aria-label="Open My Cinema watchlist and stats">
+        <button id="frMyCinemaBtn" type="button" data-fr-click="click-CinemaLibrary-open-watchlist" class="fr-my-cinema-header-btn shrink-0 px-3 py-2 rounded-xl transition flex items-center gap-2 text-xs font-bold" title="Open your watchlist and film stats" aria-label="Open My Cinema watchlist and stats">
           <span aria-hidden="true">▤</span><span id="frMyCinemaLabel" class="fr-my-cinema-label">My Cinema</span><span id="frWatchlistCount" class="fr-cinema-count" aria-label="Films in watchlist">0</span>
         </button>
         <div id="cursorChooserWrap" class="fr-cursor-chooser-wrap">
-          <button id="cursorStyleToggle" type="button" onclick="App.toggleCursorPicker()" class="px-3 py-2 rounded-xl theme-subcard hover:border-frOrange/50 transition flex items-center gap-2 text-xs font-bold" title="Choose a cinematic cursor" aria-label="Choose a cinematic cursor" aria-expanded="false" aria-controls="cursorChooser">
+          <button id="cursorStyleToggle" type="button" data-fr-click="click-App-toggleCursorPicker" class="px-3 py-2 rounded-xl theme-subcard hover:border-frOrange/50 transition flex items-center gap-2 text-xs font-bold" title="Choose a cinematic cursor" aria-label="Choose a cinematic cursor" aria-expanded="false" aria-controls="cursorChooser">
             <span id="cursorStylePreview" class="fr-cursor-preview-glyph" aria-hidden="true">✦</span>
             <span id="cursorStyleLabel" class="hidden sm:inline">FrameRate</span>
             <span aria-hidden="true" class="text-[9px] opacity-70">▾</span>
@@ -128,23 +105,23 @@
           <section id="cursorChooser" class="fr-cursor-chooser hidden" aria-label="Cinematic cursor styles" aria-hidden="true">
             <div class="fr-cursor-chooser-heading">
               <div><strong>Choose your cursor</strong><span>4 detailed artifact cursors + Windows pointer</span></div>
-              <button type="button" onclick="App.closeCursorPicker()" aria-label="Close cursor menu" class="fr-cursor-chooser-close">×</button>
+              <button type="button" data-fr-click="click-App-closeCursorPicker" aria-label="Close cursor menu" class="fr-cursor-chooser-close">×</button>
             </div>
             <div class="fr-cursor-choice-grid fr-cursor-choice-grid-five">
-              <button type="button" class="fr-cursor-choice" data-cursor-choice="harry" onclick="App.selectCursorStyle('harry')" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Harry Potter Wand</span><small>Warm spell glow</small></button>
-              <button type="button" class="fr-cursor-choice" data-cursor-choice="spider" onclick="App.selectCursorStyle('spider')" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Spider-Man Web</span><small>Silk snap effect</small></button>
-              <button type="button" class="fr-cursor-choice" data-cursor-choice="saber" onclick="App.selectCursorStyle('saber')" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Star Wars Lightsaber</span><small>Energy blade</small></button>
-              <button type="button" class="fr-cursor-choice" data-cursor-choice="thor" onclick="App.selectCursorStyle('thor')" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Thor's Hammer</span><small>Storm strike</small></button>
-              <button type="button" class="fr-cursor-choice" data-cursor-choice="default" onclick="App.selectCursorStyle('default')" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Windows Cursor</span><small>Original pointer</small></button>
+              <button type="button" class="fr-cursor-choice" data-cursor-choice="harry" data-fr-click="click-App-selectCursorStyle-harry" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Harry Potter Wand</span><small>Warm spell glow</small></button>
+              <button type="button" class="fr-cursor-choice" data-cursor-choice="spider" data-fr-click="click-App-selectCursorStyle-spider" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Spider-Man Web</span><small>Silk snap effect</small></button>
+              <button type="button" class="fr-cursor-choice" data-cursor-choice="saber" data-fr-click="click-App-selectCursorStyle-saber" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Star Wars Lightsaber</span><small>Energy blade</small></button>
+              <button type="button" class="fr-cursor-choice" data-cursor-choice="thor" data-fr-click="click-App-selectCursorStyle-thor" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Thor's Hammer</span><small>Storm strike</small></button>
+              <button type="button" class="fr-cursor-choice" data-cursor-choice="default" data-fr-click="click-App-selectCursorStyle-default" aria-pressed="false"><span class="fr-choice-glyph" aria-hidden="true"></span><span>Windows Cursor</span><small>Original pointer</small></button>
             </div>
             <p class="fr-cursor-chooser-note">Small object cursors with subtle background effects. Touch devices keep the native pointer and controls.</p>
           </section>
         </div>
-        <button id="frAuthOpenBtn" type="button" onclick="FrameRateAuth.openModal()" class="fr-auth-header-btn px-3 py-2 rounded-xl theme-subcard hover:border-frOrange/50 transition flex items-center gap-2 text-xs font-bold" title="Sign in or sync your library">
+        <button id="frAuthOpenBtn" type="button" data-fr-click="click-FrameRateAuth-openModal" class="fr-auth-header-btn px-3 py-2 rounded-xl theme-subcard hover:border-frOrange/50 transition flex items-center gap-2 text-xs font-bold" title="Sign in or sync your library">
           <svg class="w-4 h-4 text-frOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
           <span id="frAuthHeaderLabel" class="hidden sm:inline">Guest · Sync</span>
         </button>
-        <button id="themeToggleBtn" onclick="App.toggleTheme()" class="px-3 py-2 rounded-xl theme-subcard hover:border-frOrange/50 transition flex items-center gap-2 text-xs font-bold" title="Switch Theme">
+        <button id="themeToggleBtn" data-fr-click="click-App-toggleTheme" class="px-3 py-2 rounded-xl theme-subcard hover:border-frOrange/50 transition flex items-center gap-2 text-xs font-bold" title="Switch Theme">
           <svg id="themeIconSun" class="w-4 h-4 text-frAmber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.93 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-14.93 7.07 1.41-1.41m11.32-11.32 1.41-1.41"/>
           </svg>
@@ -177,7 +154,7 @@
         <div id="miniBarRatingPill" class="px-3 py-1 rounded-full bg-lbGreen/15 border border-lbGreen/30 text-lbGreen font-mono text-xs font-bold">
           Unrated
         </div>
-        <button onclick="App.goToStep(1)" class="text-xs font-bold theme-text-muted hover:text-frOrange transition flex items-center gap-1">
+        <button data-fr-click="click-App-goToStep-1" class="text-xs font-bold theme-text-muted hover:text-frOrange transition flex items-center gap-1">
           <span data-i18n="btn_change_film">Change Film</span>
         </button>
       </div>
@@ -211,14 +188,14 @@
               <input id="movieSearchInput" type="text" aria-label="Search for a film title" autocomplete="off"
                      data-i18n-placeholder="search_placeholder"
                      placeholder="Start typing a film title (e.g., Tenet, Dune, Blade Runner, Parasite, Interstellar)..." 
-                     oninput="App.handleLiveSearchInput(this.value)"
-                     onkeydown="App.handleSearchKeydown(event)"
+                     data-fr-input="input-App-handleLiveSearchInput-this-value"
+                     data-fr-keydown="keydown-App-handleSearchKeydown-event"
                      class="w-full theme-input rounded-2xl pl-4 pr-10 py-3.5 text-sm focus:outline-none transition">
-              <button onclick="App.clearSearchBox()" aria-label="Clear film search" class="absolute right-3.5 top-1/2 -translate-y-1/2 theme-text-muted hover:text-frOrange transition" title="Clear">
+              <button data-fr-click="click-App-clearSearchBox" aria-label="Clear film search" class="absolute right-3.5 top-1/2 -translate-y-1/2 theme-text-muted hover:text-frOrange transition" title="Clear">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
               </button>
             </div>
-            <button onclick="App.searchMovie()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-sm shrink-0 shadow-lg shadow-frOrange/25 hover:opacity-95 active:scale-[0.99] transition flex items-center gap-2">
+            <button data-fr-click="click-App-searchMovie" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-sm shrink-0 shadow-lg shadow-frOrange/25 hover:opacity-95 active:scale-[0.99] transition flex items-center gap-2">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <span data-i18n="btn_search">Search</span>
             </button>
@@ -231,16 +208,16 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] font-mono uppercase theme-text-muted mr-1" data-i18n="label_quick_picks">Quick Picks:</span>
-            <button onclick="App.quickSelectCurated('blade-runner-2049')" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Blade Runner 2049</button>
-            <button onclick="App.quickSelectCurated('parasite')" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Parasite</button>
-            <button onclick="App.quickSelectCurated('in-the-mood-for-love')" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">In the Mood for Love</button>
-            <button onclick="App.quickSelectCurated('la-haine')" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">La Haine</button>
-            <button onclick="App.quickSelectCurated('dune-part-two')" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Dune: Part Two</button>
+            <button data-fr-click="click-App-quickSelectCurated-blade-runner-2049" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Blade Runner 2049</button>
+            <button data-fr-click="click-App-quickSelectCurated-parasite" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Parasite</button>
+            <button data-fr-click="click-App-quickSelectCurated-in-the-mood-for-love" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">In the Mood for Love</button>
+            <button data-fr-click="click-App-quickSelectCurated-la-haine" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">La Haine</button>
+            <button data-fr-click="click-App-quickSelectCurated-dune-part-two" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Dune: Part Two</button>
           </div>
 
           <div class="flex xl:hidden items-center gap-2 px-3 py-1 rounded-full theme-subcard text-[10px] font-mono">
             <span>BG Blur:</span>
-            <input type="range" min="0" max="28" value="6" oninput="App.setBackdropBlur(this.value)" aria-label="Backdrop blur" class="w-16 accent-lbGreen cursor-pointer h-1">
+            <input type="range" min="0" max="28" value="6" data-fr-input="input-App-setBackdropBlur-this-value" aria-label="Backdrop blur" class="w-16 accent-lbGreen cursor-pointer h-1">
           </div>
         </div>
 
@@ -290,8 +267,8 @@
 
         <div class="p-6 sm:p-8 space-y-6">
           <div class="fr-film-library-actions flex flex-wrap items-center gap-2" aria-label="Film library actions">
-            <button id="frWatchlistToggleBtn" type="button" onclick="CinemaLibrary.toggleCurrentFilm()" class="fr-cinema-primary-btn" disabled>＋ Add to Watchlist</button>
-            <button type="button" onclick="CinemaLibrary.open('watchlist')" class="fr-cinema-secondary-btn">Open My Cinema</button>
+            <button id="frWatchlistToggleBtn" type="button" data-fr-click="click-CinemaLibrary-toggleCurrentFilm" class="fr-cinema-primary-btn" disabled>＋ Add to Watchlist</button>
+            <button type="button" data-fr-click="click-CinemaLibrary-open-watchlist" class="fr-cinema-secondary-btn">Open My Cinema</button>
             <span id="frWatchlistFilmStatus" class="text-xs theme-text-muted" aria-live="polite"></span>
           </div>
           <div>
@@ -313,7 +290,7 @@
           <div class="pt-4 border-t theme-border space-y-2.5">
             <span class="text-xs font-mono font-bold uppercase tracking-wider theme-text-muted block" data-i18n="label_links">Official Film Databases</span>
             <div class="flex flex-wrap items-center gap-2.5" id="platformLinksBar">
-              <button id="btnWatchTrailer" type="button" onclick="App.openTrailer()" class="hidden px-3.5 py-2 rounded-full bg-frOrange hover:bg-orange-600 text-white text-xs font-extrabold transition flex items-center gap-2" aria-hidden="true" title="Watch the selected film trailer">
+              <button id="btnWatchTrailer" type="button" data-fr-click="click-App-openTrailer" class="hidden px-3.5 py-2 rounded-full bg-frOrange hover:bg-orange-600 text-white text-xs font-extrabold transition flex items-center gap-2" aria-hidden="true" title="Watch the selected film trailer">
                 <span aria-hidden="true">▶</span><span>Watch Trailer</span>
               </button>
               <a id="extLinkLetterboxd" href="#" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-full bg-[#00e054]/10 hover:bg-[#00e054]/20 text-[#00c048] dark:text-[#00e054] border border-[#00e054]/30 text-xs font-bold transition flex items-center gap-2">
@@ -345,7 +322,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <input id="customBackdropUrl" type="url" aria-label="Custom backdrop image URL" placeholder="Paste custom image URL..." class="theme-input text-[11px] rounded-full px-3 py-1 w-44 focus:outline-none">
-                <button onclick="App.applyCustomBackdropInput()" class="px-3 py-1 rounded-full theme-subcard hover:border-frOrange text-[11px] font-bold transition" data-i18n="btn_apply_bg">Apply</button>
+                <button data-fr-click="click-App-applyCustomBackdropInput" class="px-3 py-1 rounded-full theme-subcard hover:border-frOrange text-[11px] font-bold transition" data-i18n="btn_apply_bg">Apply</button>
               </div>
             </div>
 
@@ -353,7 +330,7 @@
           </div>
 
           <div class="pt-4 flex justify-end">
-            <button onclick="App.goToStep(2)" class="px-6 py-3 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-xs shadow-lg shadow-frOrange/20 hover:opacity-95 transition flex items-center gap-2">
+            <button data-fr-click="click-App-goToStep-2" class="px-6 py-3 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-xs shadow-lg shadow-frOrange/20 hover:opacity-95 transition flex items-center gap-2">
               <span data-i18n="btn_next_rating">Proceed to Rating & Verdict</span>
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
             </button>
@@ -385,13 +362,13 @@
           <div class="lg:col-span-7 theme-subcard rounded-3xl p-6 flex flex-col justify-between space-y-5 relative overflow-hidden">
             <div class="flex items-center justify-between">
               <span class="text-xs font-mono font-bold uppercase tracking-wider theme-text-muted" data-i18n="label_stars">Star Rating (0.5 — 5.0)</span>
-              <button onclick="App.setStars(null)" class="text-[11px] font-semibold theme-text-muted hover:text-frOrange transition flex items-center gap-1" data-i18n="btn_no_stars">
+              <button data-fr-click="click-App-setStars-null" class="text-[11px] font-semibold theme-text-muted hover:text-frOrange transition flex items-center gap-1" data-i18n="btn_no_stars">
                 Clear Rating
               </button>
             </div>
 
             <div class="py-3 flex flex-col items-center justify-center space-y-3">
-              <div id="interactiveStarStage" class="flex items-center gap-2 sm:gap-3 select-none" onmouseleave="App.handleStarStageLeave()"></div>
+              <div id="interactiveStarStage" class="flex items-center gap-2 sm:gap-3 select-none" data-fr-mouseleave="mouseleave-App-handleStarStageLeave"></div>
 
               <div class="text-center space-y-0.5">
                 <div id="liveStarNumberDisplay" class="text-2xl sm:text-3xl font-black font-mono theme-text-primary tracking-tight">-</div>
@@ -406,21 +383,21 @@
             <span class="text-xs font-mono font-bold uppercase tracking-wider theme-text-muted" data-i18n="label_diary_actions">Diary Log Actions</span>
 
             <div class="grid grid-cols-3 gap-3">
-              <button id="btnWatched" onclick="App.toggleWatched()" class="lb-action-btn active-watched py-4 px-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition">
+              <button id="btnWatched" data-fr-click="click-App-toggleWatched" class="lb-action-btn active-watched py-4 px-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition">
                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
                 </svg>
                 <span id="watchedText" class="text-[11px] font-extrabold uppercase tracking-wider" data-i18n="btn_watched">Watched</span>
               </button>
 
-              <button id="btnHeart" onclick="App.toggleLiked()" class="lb-action-btn py-4 px-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition">
+              <button id="btnHeart" data-fr-click="click-App-toggleLiked" class="lb-action-btn py-4 px-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition">
                 <svg id="heartSvg" class="w-7 h-7 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                 </svg>
                 <span id="heartText" class="text-[11px] font-extrabold uppercase tracking-wider" data-i18n="btn_liked">Like</span>
               </button>
 
-              <button id="btnRewatch" onclick="App.toggleRewatch()" class="lb-action-btn py-4 px-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition">
+              <button id="btnRewatch" data-fr-click="click-App-toggleRewatch" class="lb-action-btn py-4 px-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition">
                 <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
                 </svg>
@@ -441,7 +418,7 @@
 
               <label class="flex items-center justify-between cursor-pointer theme-input rounded-xl px-3.5 py-2.5 select-none">
                 <span class="text-xs font-bold theme-text-secondary" data-i18n="label_spoilers">Review Contains Spoilers</span>
-                <input id="spoilersCheckbox" type="checkbox" aria-label="Review contains spoilers" onchange="App.toggleSpoilers(this.checked)" class="w-4 h-4 accent-frOrange rounded cursor-pointer">
+                <input id="spoilersCheckbox" type="checkbox" aria-label="Review contains spoilers" data-fr-change="change-App-toggleSpoilers-this-checked" class="w-4 h-4 accent-frOrange rounded cursor-pointer">
               </label>
             </div>
           </div>
@@ -461,11 +438,11 @@
         </div>
 
         <div class="pt-6 border-t theme-border flex justify-between">
-          <button onclick="App.goToStep(1)" class="px-5 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
+          <button data-fr-click="click-App-goToStep-1" class="px-5 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 12-14 0m7-7-7 7 7 7"/></svg>
             <span data-i18n="btn_back">Back</span>
           </button>
-          <button onclick="App.goToStep(3)" class="px-6 py-3 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-xs shadow-lg shadow-frOrange/20 hover:opacity-95 transition flex items-center gap-2">
+          <button data-fr-click="click-App-goToStep-3" class="px-6 py-3 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-xs shadow-lg shadow-frOrange/20 hover:opacity-95 transition flex items-center gap-2">
             <span data-i18n="btn_next_breakdown">Proceed to Cinematic Breakdown</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
           </button>
@@ -491,9 +468,9 @@
               <span data-i18n="label_craft_title">1. The Craft</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="App.appendQuickPrompt('noteCraft', 'Striking cinematography and framing')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Cinematography</button>
-              <button onclick="App.appendQuickPrompt('noteCraft', 'Hypnotic score and sound design')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Sound/Score</button>
-              <button onclick="App.appendQuickPrompt('noteCraft', 'Razor-sharp editing rhythm')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Editing</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notecraft-striking-cinematography-and-framing" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Cinematography</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notecraft-hypnotic-score-and-sound-design" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Sound/Score</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notecraft-razor-sharp-editing-rhythm" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Editing</button>
             </div>
             <textarea id="noteCraft" rows="4" aria-label="Cinematography and craft notes" data-i18n-placeholder="ph_craft" placeholder="Direction, camera movement, lighting, score, production design..." class="w-full theme-input rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
           </div>
@@ -504,9 +481,9 @@
               <span data-i18n="label_soul_title">2. The Soul</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="App.appendQuickPrompt('noteSoul', 'Magnetic lead performance')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Acting</button>
-              <button onclick="App.appendQuickPrompt('noteSoul', 'Lingering emotional resonance')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Emotional Weight</button>
-              <button onclick="App.appendQuickPrompt('noteSoul', 'Subtle, sharp dialogue')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Dialogue</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notesoul-magnetic-lead-performance" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Acting</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notesoul-lingering-emotional-resonance" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Emotional Weight</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notesoul-subtle-sharp-dialogue" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Dialogue</button>
             </div>
             <textarea id="noteSoul" rows="4" aria-label="Performances and emotional impact notes" data-i18n-placeholder="ph_soul" placeholder="Performances, emotional payoff, themes, character chemistry..." class="w-full theme-input rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
           </div>
@@ -517,9 +494,9 @@
               <span data-i18n="label_friction_title">3. The Friction</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="App.appendQuickPrompt('noteFriction', 'Second-act pacing drags slightly')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Pacing Drag</button>
-              <button onclick="App.appendQuickPrompt('noteFriction', 'Underdeveloped supporting subplot')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Subplot</button>
-              <button onclick="App.appendQuickPrompt('noteFriction', 'No major flaws; cohesive throughout')" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Flawless</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notefriction-second-act-pacing-drags-slightly" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Pacing Drag</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notefriction-underdeveloped-supporting-subplot" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Subplot</button>
+              <button data-fr-click="click-App-appendQuickPrompt-notefriction-no-major-flaws-cohesive-throughout" class="text-[10px] px-2 py-0.5 rounded-md theme-pill-hint">+ Flawless</button>
             </div>
             <textarea id="noteFriction" rows="4" aria-label="Criticism and weaknesses notes" data-i18n-placeholder="ph_friction" placeholder="Pacing issues, weak third act, tonal unevenness, or what held it back..." class="w-full theme-input rounded-xl p-3 text-xs leading-relaxed focus:outline-none"></textarea>
           </div>
@@ -540,11 +517,11 @@
         </details>
 
         <div class="pt-4 border-t theme-border flex justify-between">
-          <button onclick="App.goToStep(2)" class="px-5 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
+          <button data-fr-click="click-App-goToStep-2" class="px-5 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 12-14 0m7-7-7 7 7 7"/></svg>
             <span data-i18n="btn_back">Back</span>
           </button>
-          <button onclick="App.goToStep(4)" class="px-6 py-3 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-xs shadow-lg shadow-frOrange/20 hover:opacity-95 transition flex items-center gap-2">
+          <button data-fr-click="click-App-goToStep-4" class="px-6 py-3 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-extrabold text-xs shadow-lg shadow-frOrange/20 hover:opacity-95 transition flex items-center gap-2">
             <span data-i18n="btn_next_studio">Proceed to AI Studio & Card</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
           </button>
@@ -566,11 +543,11 @@
             <p class="text-xs theme-text-muted" data-i18n="step4_desc">Generate 3 tailored Letterboxd review variations using Groq, ChatGPT, Gemini, or Smart Local Engine</p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <button onclick="App.copyMasterPrompt()" class="px-4 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
+            <button data-fr-click="click-App-copyMasterPrompt" class="px-4 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
               <svg class="w-4 h-4 text-frOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span data-i18n="btn_copy_prompt">Copy Master Prompt</span>
             </button>
-            <button onclick="App.generateReviews()" id="btnGenerateReviews" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-black text-xs shadow-lg shadow-frOrange/30 hover:opacity-95 transition flex items-center gap-2">
+            <button data-fr-click="click-App-generateReviews" id="btnGenerateReviews" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-frOrange to-frAmber text-white font-black text-xs shadow-lg shadow-frOrange/30 hover:opacity-95 transition flex items-center gap-2">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
               <span data-i18n="btn_generate">Generate 3 Variations</span>
             </button>
@@ -590,8 +567,8 @@
               </p>
             </div>
             <div class="flex items-center gap-2 pt-2">
-              <button onclick="App.useVariationOnCard(1)" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-[11px] font-bold transition">Use on Card</button>
-              <button onclick="App.copyText('reviewVariation1')" class="flex-1 py-2 rounded-xl theme-input hover:border-frOrange text-xs font-bold transition flex items-center justify-center gap-1.5" data-i18n="btn_copy_this">Copy Review</button>
+              <button data-fr-click="click-App-useVariationOnCard-1" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-[11px] font-bold transition">Use on Card</button>
+              <button data-fr-click="click-App-copyText-reviewvariation1" class="flex-1 py-2 rounded-xl theme-input hover:border-frOrange text-xs font-bold transition flex items-center justify-center gap-1.5" data-i18n="btn_copy_this">Copy Review</button>
             </div>
           </div>
 
@@ -606,8 +583,8 @@
               </p>
             </div>
             <div class="flex items-center gap-2 pt-2">
-              <button onclick="App.useVariationOnCard(2)" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-[11px] font-bold transition">Use on Card</button>
-              <button onclick="App.copyText('reviewVariation2')" class="flex-1 py-2 rounded-xl bg-frOrange text-white hover:bg-orange-600 text-xs font-bold transition flex items-center justify-center gap-1.5" data-i18n="btn_copy_this">Copy Review</button>
+              <button data-fr-click="click-App-useVariationOnCard-2" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-[11px] font-bold transition">Use on Card</button>
+              <button data-fr-click="click-App-copyText-reviewvariation2" class="flex-1 py-2 rounded-xl bg-frOrange text-white hover:bg-orange-600 text-xs font-bold transition flex items-center justify-center gap-1.5" data-i18n="btn_copy_this">Copy Review</button>
             </div>
           </div>
 
@@ -622,8 +599,8 @@
               </p>
             </div>
             <div class="flex items-center gap-2 pt-2">
-              <button onclick="App.useVariationOnCard(3)" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-[11px] font-bold transition">Use on Card</button>
-              <button onclick="App.copyText('reviewVariation3')" class="flex-1 py-2 rounded-xl theme-input hover:border-frOrange text-xs font-bold transition flex items-center justify-center gap-1.5" data-i18n="btn_copy_this">Copy Review</button>
+              <button data-fr-click="click-App-useVariationOnCard-3" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-[11px] font-bold transition">Use on Card</button>
+              <button data-fr-click="click-App-copyText-reviewvariation3" class="flex-1 py-2 rounded-xl theme-input hover:border-frOrange text-xs font-bold transition flex items-center justify-center gap-1.5" data-i18n="btn_copy_this">Copy Review</button>
             </div>
           </div>
 
@@ -640,19 +617,19 @@
 
             <!-- Card appearance and optional mini-games -->
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btnToggleFoil" onclick="App.toggleCardFoil()" aria-pressed="true" title="Turn the holographic shine on or off" class="theme-pill-hint px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5">
+              <button type="button" id="btnToggleFoil" aria-pressed="true" title="Turn the holographic shine on or off" class="theme-pill-hint px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5">
                 <span>✨</span>
                 <span>Holo Effect: On</span>
               </button>
-              <button type="button" id="btnCinemaArcade" onclick="App.toggleCinemaArcade()" aria-expanded="false" aria-controls="cinemaArcadeBox" title="Open the three cinema mini-games" class="px-3.5 py-1.5 rounded-full bg-frOrange/15 hover:bg-frOrange/25 border border-frOrange/40 text-frOrange text-[11px] font-extrabold flex items-center gap-1.5 transition">
+              <button type="button" id="btnCinemaArcade" aria-expanded="false" aria-controls="cinemaArcadeBox" title="Open the three cinema mini-games" class="px-3.5 py-1.5 rounded-full bg-frOrange/15 hover:bg-frOrange/25 border border-frOrange/40 text-frOrange text-[11px] font-extrabold flex items-center gap-1.5 transition">
                 <span>🎮</span>
                 <span>Cinema Mini-Games</span>
               </button>
-              <button type="button" onclick="App.downloadCineCardPng(this)" class="theme-subcard hover:border-lbGreen px-3.5 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5 transition">
+              <button type="button" data-fr-click="click-App-downloadCineCardPng-this" class="theme-subcard hover:border-lbGreen px-3.5 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5 transition">
                 <svg class="w-3.5 h-3.5 text-lbGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span data-i18n="btn_download_card">Save HD Card</span>
               </button>
-              <button type="button" onclick="App.openShareSheet()" class="btn-share-ultra px-4 py-1.5 rounded-full text-[11px] font-black flex items-center gap-1.5">
+              <button type="button" data-fr-click="click-App-openShareSheet" class="btn-share-ultra px-4 py-1.5 rounded-full text-[11px] font-black flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 <span data-i18n="btn_share_card">Share Verdict</span>
               </button>
@@ -713,7 +690,7 @@
         </div>
 
         <div class="pt-2 flex justify-start">
-          <button onclick="App.goToStep(3)" class="px-5 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
+          <button data-fr-click="click-App-goToStep-3" class="px-5 py-2.5 rounded-full theme-subcard hover:border-frOrange/50 text-xs font-bold transition flex items-center gap-2">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 12-14 0m7-7-7 7 7 7"/></svg>
             <span data-i18n="btn_back">Back</span>
           </button>
@@ -732,7 +709,7 @@
           <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
         <span class="theme-text-muted font-bold hidden sm:inline" data-i18n="footer_lang">Language:</span>
-        <select id="langSelector" aria-label="Interface language" onchange="I18n.setLanguage(this.value)" class="theme-input rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none cursor-pointer">
+        <select id="langSelector" aria-label="Interface language" data-fr-change="change-I18n-setLanguage-this-value" class="theme-input rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none cursor-pointer">
           <option value="en">EN — English (Default)</option>
           <option value="darija">MA — الدارجة المغربية</option>
           <option value="ar">AR — العربية الفصحى</option>
@@ -744,31 +721,36 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="App.toggleModal('rssModal')" class="px-3.5 py-1.5 rounded-xl bg-lbGreen/10 hover:bg-lbGreen/20 border border-lbGreen/30 text-lbGreen font-bold transition flex items-center gap-2">
+        <button data-fr-click="click-App-toggleModal-rssmodal" class="px-3.5 py-1.5 rounded-xl bg-lbGreen/10 hover:bg-lbGreen/20 border border-lbGreen/30 text-lbGreen font-bold transition flex items-center gap-2">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="3"/><circle cx="12" cy="12" r="3"/><circle cx="18" cy="12" r="3"/></svg>
           <span data-i18n="btn_rss_sync">Letterboxd (.ZIP / RSS)</span>
         </button>
 
-        <button onclick="App.toggleModal('dnaModal')" class="px-3.5 py-1.5 rounded-xl bg-frBlueLight/10 hover:bg-frBlueLight/20 border border-frBlueLight/30 text-frBlueLight font-bold transition flex items-center gap-2">
+        <button data-fr-click="click-App-toggleModal-dnamodal" class="px-3.5 py-1.5 rounded-xl bg-frBlueLight/10 hover:bg-frBlueLight/20 border border-frBlueLight/30 text-frBlueLight font-bold transition flex items-center gap-2">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/></svg>
           <span data-i18n="btn_dna">Writing DNA</span>
         </button>
 
-        <button onclick="App.toggleModal('vaultModal')" class="px-3.5 py-1.5 rounded-xl theme-subcard hover:border-frOrange/50 font-bold transition flex items-center gap-2">
+        <button data-fr-click="click-App-toggleModal-vaultmodal" class="px-3.5 py-1.5 rounded-xl theme-subcard hover:border-frOrange/50 font-bold transition flex items-center gap-2">
           <svg class="w-3.5 h-3.5 text-frOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
           <span data-i18n="btn_apis">AI Agents & APIs</span>
         </button>
 
-        <button onclick="App.resetWorkspace()" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold transition flex items-center gap-1" title="Reset Workspace">
+        <button data-fr-click="click-App-resetWorkspace" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold transition flex items-center gap-1" title="Reset Workspace">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
       </div>
     </div>
+      <section class="fr-credits max-w-7xl mx-auto mt-4 text-xs theme-text-secondary flex flex-wrap items-center justify-center gap-2" aria-label="About and credits">
+      <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" class="font-semibold"><img src="assets/tmdb-logo.svg" alt="TMDB — The Movie Database" width="120" height="16" loading="lazy" /></a>
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      <span>Artwork also sourced from <a href="https://fanart.tv" target="_blank" rel="noopener noreferrer" class="underline">Fanart.tv</a>.</span>
+    </section>
   </footer>
 
   <!-- ================= MODAL: FRAME RATE ACCOUNT & CLOUD SYNC ================= -->
   <div id="frAuthModal" class="fr-auth-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="frAuthTitle">
-    <button class="fr-auth-backdrop" type="button" aria-label="Close account dialog" onclick="FrameRateAuth.closeModal()"></button>
+    <button class="fr-auth-backdrop" type="button" aria-label="Close account dialog" data-fr-click="click-FrameRateAuth-closeModal"></button>
     <section class="fr-auth-dialog glass-card" role="document">
       <div class="fr-auth-topline"></div>
       <header class="fr-auth-dialog-header">
@@ -778,7 +760,7 @@
           <h2 id="frAuthTitle" class="text-xl font-black theme-text-primary">Your cinema, everywhere.</h2>
           <p class="text-xs theme-text-muted mt-1">Use as a guest, or sign in to sync your saved data across devices.</p>
         </div>
-        <button type="button" class="fr-auth-close" onclick="FrameRateAuth.closeModal()" aria-label="Close">✕</button>
+        <button type="button" class="fr-auth-close" data-fr-click="click-FrameRateAuth-closeModal" aria-label="Close">✕</button>
       </header>
 
       <div id="frAuthConfigNote" class="fr-auth-notice hidden" role="status">
@@ -850,7 +832,7 @@
           <svg class="w-4 h-4 text-frBlueLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/></svg>
           <span>My Film Taste & Writing DNA</span>
         </h3>
-        <button type="button" aria-label="Close Writing DNA settings" onclick="App.toggleModal('dnaModal')" class="theme-text-muted hover:text-frOrange">
+        <button type="button" aria-label="Close Writing DNA settings" data-fr-click="click-App-toggleModal-dnamodal" class="theme-text-muted hover:text-frOrange">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -868,7 +850,7 @@
           <input id="dnaAvoid" type="text" aria-label="Phrases and clichés to avoid" placeholder="Never say 'masterpiece that explores', avoid plot summaries..." class="w-full theme-input rounded-xl px-3 py-2 focus:outline-none">
         </div>
       </div>
-      <button onclick="App.saveDNA()" class="w-full py-2.5 rounded-full bg-frOrange hover:bg-orange-600 text-white font-bold text-xs transition">Save Writing DNA</button>
+      <button data-fr-click="click-App-saveDNA" class="w-full py-2.5 rounded-full bg-frOrange hover:bg-orange-600 text-white font-bold text-xs transition">Save Writing DNA</button>
     </div>
   </div>
 
@@ -880,7 +862,7 @@
           <svg class="w-4 h-4 text-frOrange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
           <span>AI Agents & API Keys Vault</span>
         </h3>
-        <button type="button" aria-label="Close AI settings" onclick="App.toggleModal('vaultModal')" class="theme-text-muted hover:text-frOrange">
+        <button type="button" aria-label="Close AI settings" data-fr-click="click-App-toggleModal-vaultmodal" class="theme-text-muted hover:text-frOrange">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
@@ -908,36 +890,36 @@
           <p id="frCredentialStatus" class="rounded-xl theme-subcard p-3 text-[11px] leading-relaxed theme-text-secondary" role="status" aria-live="polite">Guest mode: AI keys stay in this browser. Sign in to save them encrypted to your account and use them on other devices.</p>
           <div>
             <label for="cfgGroq" class="block theme-text-secondary mb-1 font-semibold">Groq API Key:</label>
-            <div class="flex gap-2"><input id="cfgGroq" type="password" aria-label="Groq API key" autocomplete="off" placeholder="gsk_..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" onclick="App.removeApiKey('groq')" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
+            <div class="flex gap-2"><input id="cfgGroq" type="password" aria-label="Groq API key" autocomplete="off" placeholder="gsk_..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" data-fr-click="click-App-removeApiKey-groq" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
           </div>
           <div>
             <label for="cfgOpenai" class="block theme-text-secondary mb-1 font-semibold">OpenAI API Key:</label>
-            <div class="flex gap-2"><input id="cfgOpenai" type="password" aria-label="OpenAI API key" autocomplete="off" placeholder="sk-..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" onclick="App.removeApiKey('openai')" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
+            <div class="flex gap-2"><input id="cfgOpenai" type="password" aria-label="OpenAI API key" autocomplete="off" placeholder="sk-..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" data-fr-click="click-App-removeApiKey-openai" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
           </div>
           <div>
             <label for="cfgGemini" class="block theme-text-secondary mb-1 font-semibold">Google Gemini API Key:</label>
-            <div class="flex gap-2"><input id="cfgGemini" type="password" aria-label="Google Gemini API key" autocomplete="off" placeholder="AIzaSy..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" onclick="App.removeApiKey('gemini')" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
+            <div class="flex gap-2"><input id="cfgGemini" type="password" aria-label="Google Gemini API key" autocomplete="off" placeholder="AIzaSy..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" data-fr-click="click-App-removeApiKey-gemini" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
           </div>
           <div>
             <label for="cfgOpenrouter" class="block theme-text-secondary mb-1 font-semibold">OpenRouter API Key:</label>
-            <div class="flex gap-2"><input id="cfgOpenrouter" type="password" aria-label="OpenRouter API key" autocomplete="off" placeholder="sk-or-v1-..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" onclick="App.removeApiKey('openrouter')" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
+            <div class="flex gap-2"><input id="cfgOpenrouter" type="password" aria-label="OpenRouter API key" autocomplete="off" placeholder="sk-or-v1-..." class="min-w-0 flex-1 theme-input rounded-xl px-3 py-2 font-mono focus:outline-none"><button type="button" data-fr-click="click-App-removeApiKey-openrouter" class="px-3 rounded-xl theme-subcard border theme-border text-[10px] font-bold">Remove</button></div>
           </div>
         </div>
       </div>
 
-      <button onclick="App.saveKeys()" class="w-full py-2.5 rounded-full bg-frOrange hover:bg-orange-600 text-white font-black text-xs transition">Save Agent & API Keys</button>
+      <button data-fr-click="click-App-saveKeys" class="w-full py-2.5 rounded-full bg-frOrange hover:bg-orange-600 text-white font-black text-xs transition">Save Agent & API Keys</button>
     </div>
   </div>
 
   <!-- ================= MODAL: YOUTUBE TRAILER PLAYER ================= -->
   <div id="trailerModal" class="fixed inset-0 z-[70] hidden bg-black/90 backdrop-blur-md p-3 sm:p-6 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="trailerModalTitle" aria-hidden="true">
-    <button type="button" class="absolute inset-0 w-full h-full cursor-default" onclick="App.closeTrailer()" aria-label="Close trailer player backdrop"></button>
+    <button type="button" class="absolute inset-0 w-full h-full cursor-default" data-fr-click="click-App-closeTrailer" aria-label="Close trailer player backdrop"></button>
     <section class="relative z-10 glass-card rounded-2xl sm:rounded-3xl w-full max-w-5xl overflow-hidden border border-white/15 shadow-2xl" role="document">
       <header class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b theme-border">
         <h2 id="trailerModalTitle" class="text-sm sm:text-base font-black theme-text-primary truncate">Film Trailer</h2>
         <div class="flex items-center gap-2 shrink-0">
           <a id="trailerOpenYoutube" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-full theme-subcard text-[10px] sm:text-xs font-bold">Open on YouTube ↗</a>
-          <button id="trailerCloseBtn" type="button" onclick="App.closeTrailer()" aria-label="Close trailer player" class="w-9 h-9 rounded-full theme-subcard font-bold">✕</button>
+          <button id="trailerCloseBtn" type="button" data-fr-click="click-App-closeTrailer" aria-label="Close trailer player" class="w-9 h-9 rounded-full theme-subcard font-bold">✕</button>
         </div>
       </header>
       <div class="relative aspect-video bg-black">
@@ -964,7 +946,7 @@
             <p class="text-xs theme-text-muted">Send your film take, not just a rating.</p>
           </div>
         </div>
-        <button type="button" data-share-close onclick="App.closeShareSheet()" class="fr-share-close" aria-label="Close share panel">✕</button>
+        <button type="button" data-share-close data-fr-click="click-App-closeShareSheet" class="fr-share-close" aria-label="Close share panel">✕</button>
       </header>
 
       <div class="fr-share-preview">
@@ -981,18 +963,18 @@
           <span class="block text-[10px] uppercase tracking-widest font-bold theme-text-muted mb-1">Film link</span>
           <span id="frShareLinkText" class="block text-xs theme-text-secondary truncate">https://letterboxd.com/</span>
         </div>
-        <button type="button" onclick="App.copyShareLink()" class="fr-share-copy-link">Copy link</button>
+        <button type="button" data-fr-click="click-App-copyShareLink" class="fr-share-copy-link">Copy link</button>
       </div>
 
       <div class="space-y-2">
         <h3 class="text-xs font-bold theme-text-primary">Share to a platform</h3>
         <div class="fr-share-platform-grid">
-          <button type="button" onclick="App.shareToSocial('whatsapp')" class="fr-share-platform fr-share-whatsapp"><span aria-hidden="true">◉</span><span>WhatsApp</span></button>
-          <button type="button" onclick="App.shareToSocial('x')" class="fr-share-platform fr-share-x"><span aria-hidden="true">𝕏</span><span>X</span></button>
-          <button type="button" onclick="App.shareToSocial('telegram')" class="fr-share-platform fr-share-telegram"><span aria-hidden="true">➤</span><span>Telegram</span></button>
-          <button type="button" onclick="App.shareToSocial('facebook')" class="fr-share-platform fr-share-facebook"><span aria-hidden="true">f</span><span>Facebook</span></button>
-          <button type="button" onclick="App.shareToSocial('reddit')" class="fr-share-platform fr-share-reddit"><span aria-hidden="true">●</span><span>Reddit</span></button>
-          <button type="button" onclick="App.shareNative()" class="fr-share-platform fr-share-native"><span aria-hidden="true">↗</span><span>More apps</span></button>
+          <button type="button" data-fr-click="click-App-shareToSocial-whatsapp" class="fr-share-platform fr-share-whatsapp"><span aria-hidden="true">◉</span><span>WhatsApp</span></button>
+          <button type="button" data-fr-click="click-App-shareToSocial-x" class="fr-share-platform fr-share-x"><span aria-hidden="true">𝕏</span><span>X</span></button>
+          <button type="button" data-fr-click="click-App-shareToSocial-telegram" class="fr-share-platform fr-share-telegram"><span aria-hidden="true">➤</span><span>Telegram</span></button>
+          <button type="button" data-fr-click="click-App-shareToSocial-facebook" class="fr-share-platform fr-share-facebook"><span aria-hidden="true">f</span><span>Facebook</span></button>
+          <button type="button" data-fr-click="click-App-shareToSocial-reddit" class="fr-share-platform fr-share-reddit"><span aria-hidden="true">●</span><span>Reddit</span></button>
+          <button type="button" data-fr-click="click-App-shareNative" class="fr-share-platform fr-share-native"><span aria-hidden="true">↗</span><span>More apps</span></button>
         </div>
       </div>
 
@@ -1000,9 +982,9 @@
       <div class="space-y-2">
         <h3 class="text-xs font-bold theme-text-primary">Your review card</h3>
         <div class="fr-share-action-grid">
-          <button type="button" onclick="App.copyShareReview()" class="fr-share-action"><span>▤</span><span><strong>Copy review</strong><small>Text only</small></span></button>
-          <button type="button" onclick="App.copyShareImage()" class="fr-share-action"><span>▣</span><span><strong>Copy card image</strong><small>Paste into chats</small></span></button>
-          <button type="button" onclick="App.downloadShareImage()" class="fr-share-action"><span>↓</span><span><strong>Download PNG</strong><small>High-resolution card</small></span></button>
+          <button type="button" data-fr-click="click-App-copyShareReview" class="fr-share-action"><span>▤</span><span><strong>Copy review</strong><small>Text only</small></span></button>
+          <button type="button" data-fr-click="click-App-copyShareImage" class="fr-share-action"><span>▣</span><span><strong>Copy card image</strong><small>Paste into chats</small></span></button>
+          <button type="button" data-fr-click="click-App-downloadShareImage" class="fr-share-action"><span>↓</span><span><strong>Download PNG</strong><small>High-resolution card</small></span></button>
         </div>
         <p class="text-[10px] theme-text-muted leading-relaxed">Social platforms may ask you to attach the downloaded card image manually. FrameRate never posts to your account without your action.</p>
       </div>
@@ -1010,16 +992,17 @@
   </div>
 
   <!-- Supabase client is only used for optional accounts and cloud sync. Guest mode works without configuration. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="vendor/supabase.js"></script>
   <script src="js/supabase-config.js"></script>
   <!-- Scripts -->
   <script src="js/i18n.js"></script>
-  <script src="js/api.js?v=20261031-hardening-1"></script>
-  <script src="js/auth.js?v=20261031-hardening-1"></script>
-  <script src="js/library-store.js"></script>
-  <script src="js/app.js?v=20261031-hardening-1"></script>
-  <script src="js/workspace-persistence.js"></script>
+  <script src="js/api.js?v=20261223-stability-1"></script>
+  <script src="js/auth.js?v=20261223-stability-1"></script>
+  <script src="js/library-store.js?v=20261223-stability-1"></script>
+  <script src="js/app.js?v=20261223-stability-1"></script>
+  <script src="js/workspace-persistence.js?v=20261223-stability-1"></script>
   <script src="js/cinema-library.js"></script>
   <script src="js/modal-accessibility.js?v=20261031-hardening-1"></script>
+  <script src="js/ui-actions.js?v=20261223-stability-1"></script>
 </body>
 </html>

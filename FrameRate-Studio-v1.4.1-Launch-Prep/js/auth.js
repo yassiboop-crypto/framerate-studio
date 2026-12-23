@@ -10,7 +10,10 @@
   // App data and non-secret preferences (including selected AI provider/model)
   // sync per account. Raw AI credentials are never placed in this payload:
   // signed-in keys use the encrypted server vault, while Guest keys stay local.
+  const RESET_KEY = 'fr_data_reset_markers_v1';
+  const RESETTABLE_COLLECTIONS = ['fr_lb_zip_library', 'fr_taste_feedback_v1'];
   const STORAGE_KEYS = [
+    RESET_KEY,
     'fr_theme',
     'fr_lang',
     'fr_cursor_style',
@@ -30,6 +33,7 @@
     ...STORAGE_KEYS,
     // Derived Taste Lab caches remain local; feedback, filters and language sync by account.
     'fr_taste_profile_v1',
+    'fr_taste_starter_ratings_v1',
     'fr_taste_language',
     'fr_taste_feedback_v1',
     'fr_taste_filters_v1',
@@ -227,6 +231,27 @@
       return owner || this.currentUser?.id || 'guest';
     },
 
+    captureDataContext() {
+      return { scope: this.getProfileScope(), generation: this.sessionGeneration };
+    },
+
+    isCurrentDataContext(context) {
+      return context.scope === this.getProfileScope() && context.generation === this.sessionGeneration;
+    },
+
+    getCollectionResetMarker(key) {
+      return Number(this.parseObject(localStorage.getItem(RESET_KEY))[key]) || 0;
+    },
+
+    resetSyncedCollection(key) {
+      if (!RESETTABLE_COLLECTIONS.includes(key)) throw new Error('Unsupported reset collection');
+      const markers = this.parseObject(localStorage.getItem(RESET_KEY));
+      markers[key] = Math.max(Date.now(), (Number(markers[key]) || 0) + 1);
+      localStorage.setItem(RESET_KEY, JSON.stringify(markers));
+      localStorage.setItem(key, '[]');
+      return true;
+    },
+
     profileStorageKey(key, scope = this.getProfileScope()) {
       return `${PROFILE_STORAGE_PREFIX}${encodeURIComponent(scope)}:${key}`;
     },
@@ -418,8 +443,7 @@
 
       const previousOwner = this.originalStorageGet.call(localStorage, OWNER_KEY);
       if (this.currentUser?.id !== user.id) { this.credentialStatus = {}; this.credentialStatusError = ''; }
-      const mayMergeLocal = !previousOwner || previousOwner === user.id;
-      const localPayload = mayMergeLocal ? this.readLocalPayload() : {};
+      const guestPayload = !previousOwner ? this.readLocalPayload() : {};
       this.currentUser = user;
 
       // Switch the storage namespace immediately. The app's normal localStorage
@@ -432,54 +456,47 @@
       } finally {
         this.applyingRemote = false;
       }
-      if (previousOwner && previousOwner !== user.id) this.refreshApplicationFromStorage();
+      const accountPayloadBeforeRefresh = this.readLocalPayload();
+      if (previousOwner !== user.id) {
+        window.dispatchEvent(new CustomEvent('framerateprofilechanging'));
+        window.App?.resetForProfileChange?.();
+        this.refreshApplicationFromStorage();
+      }
+      const accountPayloadAfterRefresh = this.readLocalPayload();
       this.updateHeader();
       this.setSyncStatus('Connecting your saved data to the cloud…');
 
       try {
-        const { data: row, error } = await this.client
-          .from(TABLE)
-          .select('payload, updated_at')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        if (error) throw error;
-        if (generation !== this.sessionGeneration || this.currentUser?.id !== user.id ||
-            this.originalStorageGet.call(localStorage, OWNER_KEY) !== user.id) return;
-
-        const remotePayload = row?.payload && typeof row.payload === 'object'
-          ? this.sanitizeCloudPayload(row.payload)
-          : null;
-        const merged = this.sanitizeCloudPayload(remotePayload
-          ? (mayMergeLocal ? this.mergePayloads(localPayload, remotePayload, previousOwner === user.id) : remotePayload)
-          : localPayload);
-
-        this.writeLocalPayload(merged, true);
+        const isCurrent = () => generation === this.sessionGeneration && this.currentUser?.id === user.id &&
+          this.originalStorageGet.call(localStorage, OWNER_KEY) === user.id;
+        const result = await this.persistCloudSnapshot(user.id, isCurrent, (row, attempt) => {
+          const remotePayload = row?.payload && typeof row.payload === 'object'
+            ? this.sanitizeCloudPayload(row.payload) : null;
+          const latestLocal = this.readLocalPayload();
+          if (attempt === 0) {
+            // Rendering default preferences on profile switch may write default
+            // scalar values. Do not confuse those with edits to a new account.
+            for (const key of Object.keys(latestLocal)) {
+              if (!(key in accountPayloadBeforeRefresh) && latestLocal[key] === accountPayloadAfterRefresh[key]) delete latestLocal[key];
+            }
+          }
+          const guestCopy = { ...guestPayload };
+          delete guestCopy[RESET_KEY];
+          const initialLocal = attempt === 0 && !previousOwner && !remotePayload && !Object.keys(accountPayloadBeforeRefresh).length
+            ? { ...guestCopy, ...latestLocal } : latestLocal;
+          return remotePayload
+            ? this.mergePayloads(initialLocal, remotePayload, previousOwner === user.id || Object.keys(latestLocal).length > 0)
+            : initialLocal;
+        });
+        if (!result || !isCurrent()) return;
         this.cloudReady = true;
-        this.lastSyncAt = row?.updated_at || null;
-
-        // The session may change while the network call is in flight. The
-        // generation/user check prevents a stale request from writing another
-        // account's snapshot into the active browser cache or cloud row.
-        if (generation !== this.sessionGeneration || this.currentUser?.id !== user.id ||
-            this.originalStorageGet.call(localStorage, OWNER_KEY) !== user.id) return;
-        const { error: saveError } = await this.client.from(TABLE).upsert({
-          user_id: user.id,
-          payload: merged,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
-        if (saveError) throw saveError;
-        if (generation !== this.sessionGeneration || this.currentUser?.id !== user.id ||
-            this.originalStorageGet.call(localStorage, OWNER_KEY) !== user.id) return;
-
-        this.lastSyncAt = new Date().toISOString();
+        this.lastSyncAt = result.updated_at;
         this.setSyncStatus('Cloud sync is connected. Saved reviews, imported Letterboxd data, writing DNA and preferences are synced.');
-        this.showToast(remotePayload ? 'Account data synced to this browser.' : 'Guest data connected to your account.');
+        this.showToast(result.existing ? 'Account data synced to this browser.' : 'Your data is connected to your account.');
       } catch (error) {
         if (generation !== this.sessionGeneration || this.currentUser?.id !== user.id) return;
         this.cloudReady = false;
-        // Never leave the previous account's payload visible if another account
-        // failed to load. Clearing is preferable to exposing stale private data.
-        if (previousOwner && previousOwner !== user.id) this.writeLocalPayload({}, true);
+        // The current namespace is isolated already. Retain offline edits on failure.
         this.setSyncStatus(`Signed in, but cloud sync failed: ${this.friendlyError(error)}. Check the Supabase table and RLS policies.`);
         console.error('[FrameRate Auth] Account sync failed:', error);
       } finally {
@@ -523,10 +540,22 @@
       const merged = { ...localPayload, ...remotePayload };
       if (preferLocalScalars) Object.assign(merged, remotePayload, localPayload);
       const arrayKeys = ['fr_saved_reviews', 'fr_lb_zip_library', 'fr_watchlist', 'fr_taste_feedback_v1'];
+      const localResets = this.parseObject(localPayload[RESET_KEY]);
+      const remoteResets = this.parseObject(remotePayload[RESET_KEY]);
+      const resets = {};
+      for (const key of RESETTABLE_COLLECTIONS) {
+        const version = Math.max(Number(localResets[key]) || 0, Number(remoteResets[key]) || 0);
+        if (version) resets[key] = version;
+      }
+      if (Object.keys(resets).length) merged[RESET_KEY] = JSON.stringify(resets);
       arrayKeys.forEach(key => {
-        const local = this.parseArray(localPayload[key]);
-        const remote = this.parseArray(remotePayload[key]);
-        if (!local.length && !remote.length) return;
+        const reset = resets[key] || 0;
+        const local = reset > (Number(localResets[key]) || 0) ? [] : this.parseArray(localPayload[key]);
+        const remote = reset > (Number(remoteResets[key]) || 0) ? [] : this.parseArray(remotePayload[key]);
+        if (!local.length && !remote.length) {
+          if (reset) merged[key] = '[]';
+          return;
+        }
         const keyOf = key === 'fr_saved_reviews'
           ? item => `${String(item?.title || '').trim().toLowerCase()}|${String(item?.year || '')}|${String(item?.review || '').trim()}`
           : item => `${String(item?.title || '').trim().toLowerCase()}|${String(item?.year || '').trim()}`;
@@ -771,10 +800,9 @@
         if (window.App) {
           App.state.dna = this.parseObject(localStorage.getItem('fr_dna'));
           App.applyTheme(localStorage.getItem('fr_theme') || 'dark');
-          if (window.I18n) I18n.setLanguage(localStorage.getItem('fr_lang') || 'en');
+          if (window.I18n && I18n.currentLang !== (localStorage.getItem('fr_lang') || 'en')) I18n.setLanguage(localStorage.getItem('fr_lang') || 'en');
           if (typeof App.loadSavedSettings === 'function') App.loadSavedSettings();
           if (typeof App.applyCursorStyle === 'function') App.applyCursorStyle(localStorage.getItem('fr_cursor_style') || 'fr');
-          if (Array.isArray(App.lbLibrary)) App.lbLibrary = [];
           if (typeof App.loadSavedLbLibrary === 'function') App.loadSavedLbLibrary();
         }
         if (window.Api) {
@@ -818,6 +846,51 @@
         this.cloudReady && !this.handlingUserId;
     },
 
+    // Compare-and-swap the existing row version. All new clients condition
+    // writes on the exact observed updated_at; a conflict pulls and remerges.
+    // A new row uses INSERT so a concurrent first sign-in cannot be clobbered.
+    async persistCloudSnapshot(userId, isCurrent, merge) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        if (!isCurrent()) return null;
+        const { data: row, error: readError } = await this.client.from(TABLE)
+          .select('payload, updated_at').eq('user_id', userId).maybeSingle();
+        if (!isCurrent()) return null;
+        if (readError) throw readError;
+
+        const payload = this.sanitizeCloudPayload(merge(row, attempt));
+        // Merge against the live local snapshot only after the read. Apply it
+        // before awaiting the conditional save; changes during that await must
+        // remain in local storage and queue another sync, never be overwritten.
+        this.writeLocalPayload(payload, true);
+        if (!isCurrent()) return null;
+
+        let save;
+        if (row) {
+          const prior = Date.parse(row.updated_at || '');
+          if (!Number.isFinite(prior)) throw new Error('Cloud row has an invalid update version.');
+          // Ensure the next version differs even when writes happen within one
+          // millisecond or a device clock is behind the current row timestamp.
+          const updatedAt = new Date(Math.max(Date.now(), prior + 1)).toISOString();
+          save = await this.client.from(TABLE).update({ payload, updated_at: updatedAt })
+            .eq('user_id', userId).eq('updated_at', row.updated_at)
+            .select('updated_at').maybeSingle();
+        } else {
+          save = await this.client.from(TABLE).insert({ user_id: userId, payload })
+            .select('updated_at').single();
+        }
+        if (!isCurrent()) return null;
+        if (save.error) {
+          if (!row && save.error.code === '23505') continue;
+          throw save.error;
+        }
+        if (save.data?.updated_at) return { updated_at: save.data.updated_at, existing: Boolean(row) };
+        // An UPDATE with zero matching rows means another client won the CAS.
+        // Retry only after another read; never fall back to an unconditional upsert.
+        if (!row) throw new Error('Cloud insert did not return its update version.');
+      }
+      throw new Error('Cloud data changed repeatedly during sync. Try again; your local changes are preserved.');
+    },
+
     async syncCurrentPayload() {
       const userId = this.currentUser?.id;
       const generation = this.sessionGeneration;
@@ -827,28 +900,11 @@
       this.syncRequested = false;
       this.syncing = true;
       try {
-        const localPayload = this.readLocalPayload();
-        // Pull the latest snapshot, but verify the active account after every
-        // await before touching local data or writing a row.
-        const { data: row, error: readError } = await this.client
-          .from(TABLE)
-          .select('payload, updated_at')
-          .eq('user_id', userId)
-          .maybeSingle();
-        if (readError) throw readError;
-        if (!this.isCurrentSyncContext(userId, generation)) return;
-        const remotePayload = this.sanitizeCloudPayload(row?.payload);
-        const payload = this.sanitizeCloudPayload(this.mergePayloads(localPayload, remotePayload, true));
-        this.writeLocalPayload(payload, true);
-        if (!this.isCurrentSyncContext(userId, generation)) return;
-        const { error } = await this.client.from(TABLE).upsert({
-          user_id: userId,
-          payload,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
-        if (error) throw error;
-        if (!this.isCurrentSyncContext(userId, generation)) return;
-        this.lastSyncAt = new Date().toISOString();
+        const isCurrent = () => this.isCurrentSyncContext(userId, generation);
+        const result = await this.persistCloudSnapshot(userId, isCurrent,
+          row => this.mergePayloads(this.readLocalPayload(), this.sanitizeCloudPayload(row?.payload), true));
+        if (!result || !isCurrent()) return;
+        this.lastSyncAt = result.updated_at;
         this.setSyncStatus(`Synced just now · ${this.currentUser.email || 'Google account'}`);
       } catch (error) {
         if (this.sessionGeneration === generation && this.currentUser?.id === userId) {
@@ -1039,13 +1095,15 @@
           // Remove the account marker first so every operation below addresses
           // Guest's namespace. The signed-in account's local cache is left under
           // its own namespace and is never visible to Guest.
-          this.originalStorageRemove.call(localStorage, OWNER_KEY);
-          STORAGE_KEYS.forEach(key => localStorage.removeItem(key));
-          const guest = this.getGuestBackup();
-          STORAGE_KEYS.forEach(key => {
-            if (typeof guest[key] === 'string') localStorage.setItem(key, guest[key]);
-          });
           this.currentUser = null;
+          this.handlingUserId = null;
+          this.originalStorageRemove.call(localStorage, OWNER_KEY);
+          ++this.sessionGeneration;
+          expectedGeneration = this.sessionGeneration;
+          // Guest data already lives in its own namespace; do not replay an
+          // obsolete backup or remove the signed-in user's keys.
+          window.dispatchEvent(new CustomEvent('framerateprofilechanging'));
+          window.App?.resetForProfileChange?.();
           this.cloudReady = false;
           this.credentialStatus = {};
           this.credentialStatusError = '';

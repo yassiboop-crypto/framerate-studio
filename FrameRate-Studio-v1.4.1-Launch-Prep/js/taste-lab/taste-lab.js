@@ -9,7 +9,7 @@ const MAX_PAGES=500, PAGES_PER_REFRESH=4, MAX_IMPRESSIONS=350, $=id=>document.ge
 const tasteVisualCache=new Map(),tasteVisualPending=new Map(),tasteVisualQueue=[];
 let fanartLogoActive=0;
 const state={
- library:[],watchlist:[],feedback:[],impressions:[],profile:null,candidates:[],mode:'balanced',
+ library:[],importedCount:0,importedRatedCount:0,watchlist:[],feedback:[],impressions:[],profile:null,candidates:[],mode:'balanced',
  filters:{title:'',genre:'any',excludeGenre:'any',yearFrom:'any',yearTo:'any',rating:'0',votes:'0',runtimeMin:'0',runtimeMax:'0',language:'any',focusAspect:'any',avoidAspect:'any',focusTheme:'any',sort:'fit'},
  loadToken:0,toastTimer:null,trailerRequestId:0,trailerTrigger:null,activeAccountKey:null,aiBusy:false
 };
@@ -17,6 +17,55 @@ function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className
 function readArray(key){try{const x=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(x)?x:[];}catch(_){return[];}}
 function read(key,fallback){try{const value=localStorage.getItem(key);return value===null?fallback:value;}catch(_){return fallback;}}
 function safeStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){console.warn('[Taste Lab] Could not save',key,e);return false;}}
+const STARTER_KEY='fr_taste_starter_ratings_v1';
+const STARTER_FILMS=[
+ ['The Shawshank Redemption',1994,[18,80]],
+ ['The Dark Knight',2008,[28,80,53]],
+ ['Parasite',2019,[35,53,18]],
+ ['Interstellar',2014,[12,18,878]],
+ ['Spirited Away',2001,[16,10751,14]],
+ ['The Grand Budapest Hotel',2014,[35,18]],
+ ['Get Out',2017,[27,53,9648]],
+ ['The Godfather',1972,[18,80]],
+ ['Before Sunrise',1995,[18,10749]],
+ ['Mad Max: Fury Road',2015,[28,12,878]],
+ ['The Lion King',1994,[10751,16,18]],
+ ['Whiplash',2014,[18,10402]]
+];
+function starterRows(){
+ const saved=readArray(STARTER_KEY),byTitle=new Map(saved.map(x=>[String(x&&x.title||''),Number(x&&x.rating)]));
+ return STARTER_FILMS.flatMap(([title,year,genre_ids])=>{
+  const rating=byTitle.get(title);
+  return Number.isFinite(rating)&&rating>=1&&rating<=5? [{title,year:String(year),genre_ids,rating,starter:true}]:[];
+ });
+}
+function mergeTasteRows(imported,starter){
+ const keys=new Set(imported.map(x=>window.TasteRecommender.titleYearKey(x)));
+ return imported.concat(starter.filter(x=>!keys.has(window.TasteRecommender.titleYearKey(x))));
+}
+function starterProgress(count){return aiMessage(count>=5?'starterStatusReady':'starterStatusIncomplete',count>=5?'{count} rated · ready to discover':'{count} rated · {left} more to reach five, or continue anytime',{count,left:Math.max(0,5-count)});}
+function renderStarter(){
+ const section=$('tl-starter'),films=$('tl-starter-films'),note=$('tl-starter-status');
+ if(!section||!films||!note)return;
+ const stored=starterRows(),count=stored.length;
+ section.classList.toggle('tl-hidden',state.importedRatedCount>=5&&!count);
+ films.replaceChildren();
+ const ratings=new Map(stored.map(x=>[x.title,x.rating]));
+ STARTER_FILMS.forEach(([title,year])=>{
+  const label=el('label','tl-starter-film'),name=el('span','',title+' ('+year+')'),select=el('select','');
+  select.setAttribute('aria-label','Rate '+title);
+  const skip=el('option','',aiMessage('starterSkip','Not rated'));skip.value='';select.appendChild(skip);
+  for(let r=1;r<=5;r++){const option=el('option','',r+' / 5');option.value=String(r);select.appendChild(option);}
+  select.value=String(ratings.get(title)||'');
+  select.addEventListener('change',()=>{
+   const value=Number(select.value);if(value>=1&&value<=5)ratings.set(title,value);else ratings.delete(title);
+   if(safeStore(STARTER_KEY,Array.from(ratings.entries()).map(([title,rating])=>({title,rating}))))note.textContent=starterProgress(ratings.size);
+  });
+  label.append(name,select);films.appendChild(label);
+ });
+ note.textContent=starterProgress(count);
+}
+
 function setStatus(message,tone){const n=$('tl-status');n.replaceChildren();if(tone!=='error')n.appendChild(el('span','tl-live-dot'));n.appendChild(el('span','',message));n.classList.toggle('tl-status-warning',tone==='warning');n.classList.toggle('tl-status-error',tone==='error');}
 function toast(message){const n=$('tl-toast');n.textContent=message;n.classList.add('is-visible');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>n.classList.remove('is-visible'),2800);}
 function setTuneStatus(message,tone){
@@ -37,11 +86,15 @@ function updateAiButton(){
  const button=$('tl-ai-rank');if(!button)return;
  // A missing Letterboxd history should reduce personalization, not disable AI itself.
  button.disabled=state.aiBusy||!state.candidates.length;
- button.title=!state.candidates.length?'Load recommendations before using AI.':!state.library.length?'No Letterboxd history imported: AI can rank the current films generally.':'Use the selected AI provider to rank the current filtered candidates.';
+ button.title=!state.candidates.length?'Load recommendations before using AI.':!hasAiTasteEvidence()?'No ratings or reviews available: AI can rank the current films generally.':'Use the selected AI provider to rank the current filtered candidates.';
 }
+function hasTasteSignals(){return window.TasteRecommender.hasTasteSignals(state.profile,state.feedback);}
+function hasAiTasteEvidence(){const p=state.profile||{};return Boolean(p.ratedCount||p.reviewCount||p.likedCount||p.rewatchCount);}
 function currentRankingContext(movies){return {profile:state.profile,library:state.library,candidates:(movies||[]).slice(0,18)};}
 async function improveWithAI(){
  if(state.aiBusy)return;
+ const requestAuth=window.FrameRateAuth,dataContext=requestAuth?.captureDataContext?.(),account=currentAccountKey();
+ const requestIsCurrent=()=>currentAccountKey()===account&&(!dataContext||requestAuth.isCurrentDataContext(dataContext));
  if(!state.candidates.length){setAiStatus(aiMessage('aiStatusCandidates','No current films are available to rank.'),'error');return;}
  if(state.filters.sort!=='fit'){
   // AI ranking is based on taste-fit, so switch the sort automatically rather
@@ -62,17 +115,20 @@ async function improveWithAI(){
    const vaultReady=await auth.refreshCloudCredentials();
    if(!vaultReady)throw new Error('Secure AI vault unavailable: '+(auth.credentialStatusError||'Could not refresh saved API-key status. Sign out and back in, then retry.'));
   }
-  const result=await window.TasteLabAI.rank(context);
+  if(!requestIsCurrent())return;
+  const result=await window.TasteLabAI.rank(Object.assign({},context,{isCurrent:requestIsCurrent}));
+  if(!requestIsCurrent())return;
   const latestRanked=window.TasteRecommender.rank(state.candidates,{profile:state.profile,library:state.library,watchlist:state.watchlist,feedback:state.feedback,mode:state.mode,focusAspect:state.filters.focusAspect,avoidAspect:state.filters.avoidAspect,focusTheme:state.filters.focusTheme});
   const latestContext=currentRankingContext(applyFilters(latestRanked));
   const matchingCache=state.filters.sort==='fit'?window.TasteLabAI.getCached(latestContext):null;
   render();
   if(!matchingCache||matchingCache.cacheKey!==result.cacheKey){setAiStatus(aiMessage('aiStatusStale','Filters changed during the AI request; the current list keeps its local ranking.'),'warning');}
   else{
-   setAiStatus(result.cached?aiMessage('aiStatusCached','Restored AI ranking from cache; no new request was sent.'):(state.library.length?aiMessage('aiStatusDone','AI ranking applied.',{provider:result.provider,model:result.model,count:result.rankings.length}):aiMessage('aiStatusDoneGeneric','AI ranked the current films, but this is general discovery until you import your Letterboxd history.',{provider:result.provider,model:result.model,count:result.rankings.length})),'ready');
+   setAiStatus(result.cached?aiMessage('aiStatusCached','Restored AI ranking from cache; no new request was sent.'):(hasAiTasteEvidence()?aiMessage('aiStatusDone','AI ranking applied.',{provider:result.provider,model:result.model,count:result.rankings.length}):aiMessage('aiStatusDoneGeneric','AI ranked the current films, but this is general discovery until you import your Letterboxd history.',{provider:result.provider,model:result.model,count:result.rankings.length})),'ready');
    if(!result.cached)toast('AI ranking applied. Results are cached locally for this batch.');
   }
  }catch(error){
+  if(!requestIsCurrent())return;
   console.warn('[Taste Lab] AI ranking unavailable; keeping deterministic ranking:',error);
   render();const detail=String(error&&error.message||'Provider request failed.');let message=aiMessage('aiStatusFallback','AI could not rank this batch, so the local ranking remains.');
   if(/Choose Gemini|No API key is configured|selected AI provider/i.test(detail))message=aiMessage('aiStatusProvider','Configure an AI provider in the main Studio API Vault first.');
@@ -80,7 +136,7 @@ async function improveWithAI(){
   else if(/No films match the current filters/i.test(detail))message=aiMessage('aiStatusNoMatches','No films match the current filters. Widen the filters first.');
   else message+=' '+detail.slice(0,180);
   setAiStatus(message,'error');
- }finally{state.aiBusy=false;updateAiButton();}
+ }finally{if(requestIsCurrent()){state.aiBusy=false;updateAiButton();}}
 }
 function accountStatus(){const a=window.FrameRateAuth;$('tl-account-status').textContent=a&&a.currentUser?(a.cloudReady?'SYNCED ACCOUNT':'SYNCING ACCOUNT'):(a&&a.configured?'GUEST PROFILE':'LOCAL PROFILE');}
 function currentAccountKey(){
@@ -115,11 +171,12 @@ function activateInsight(type,item){
  void load({refreshCandidates:true});
 }
 function metrics(p){
- $('tl-imported-count').textContent=state.library.length;
+ $('tl-imported-count').textContent=state.importedCount;
  $('tl-rated-count').textContent=state.library.filter(x=>Number(x.rating)>0&&Number(x.rating)<=5).length;
  $('tl-reviewed-count').textContent=state.library.filter(x=>String(x.review||'').trim()).length;
  const n=$('tl-confidence'),s=$('tl-confidence-note');
- if(!state.library.length){n.textContent='Not trained';s.textContent='Import a Letterboxd library';}
+ if(p&&!hasTasteSignals()){n.textContent='General discovery';s.textContent='No learned taste signals yet';}
+ else if(!state.library.length&&!hasTasteSignals()){n.textContent='Not trained';s.textContent='Import a Letterboxd library';}
  else if(p){n.textContent=p.confidence==='Developing a strong pattern'?'Pattern found':p.confidence==='Emerging pattern'?'Learning':'Early signals';s.textContent=p.ratedCount+' ratings · '+p.reviewCount+' reviews';}
  else{n.textContent='Analyzing';s.textContent='Building your profile';}
 }
@@ -150,7 +207,7 @@ function renderProfile(p){
  const negativeTags=tags.filter(x=>x.score<=-.08).sort((a,b)=>a.score*Math.sqrt(a.count)-b.score*Math.sqrt(b.count)).slice(0,6);
  chips('tl-positive-tags',positiveTags,false,state.library.length?'No positive tag pattern yet':'Import Letterboxd tags to analyze this',x=>x.label);
  chips('tl-negative-tags',negativeTags,true,'No negative tag pattern yet',x=>x.label);
- $('tl-feedback-note').textContent=state.feedback.length?state.feedback.length+' feedback signals saved locally to tune future discovery.':'Your feedback on recommendations will help tune the next list.';
+ $('tl-feedback-note').textContent=state.feedback.length?state.feedback.length+' feedback signals saved to tune future discovery.':'Your feedback on recommendations will help tune the next list.';
  metrics(p);
 }
 async function proxy(action,payload){
@@ -451,6 +508,12 @@ function getTasteMovieVisuals(movie){
 
 function appendMatchBreakdown(body,movie){
  const parts=movie&&movie._scoreParts||{};
+ if(!movie._tastePersonalized){
+  const panel=el('section','tl-match-panel');
+  panel.appendChild(el('strong','',aiMessage('generalDiscovery','General discovery')));
+  panel.appendChild(el('p','tl-match-caveat',aiMessage('generalDiscoveryNote','Ranked using catalogue quality and popularity, plus your chosen filters. No personal taste score is available yet.')));
+  body.appendChild(panel);return;
+ }
  const signals=[
   ['Genre alignment',parts.genre],
   ['Theme overlap',parts.theme],
@@ -511,7 +574,7 @@ function filmCard(m){
   if(e.key==='Enter'||e.key===' '){e.preventDefault();openFilmInStudio(m);}
  });
  const fit=el('span','tl-film-art-badge');
- fit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span>'+String(m._tasteFit||0)+'% FIT</span>';
+ fit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg><span>'+(m._tastePersonalized?String(m._tasteFit||0)+'% FIT':aiMessage('generalPick','DISCOVERY'))+'</span>';
  art.appendChild(fit);
  art.appendChild(el('span','tl-film-year-badge',String(m.release_date||'').slice(0,4)||'—'));
  const trailer=el('button','tl-trailer-circle');
@@ -604,7 +667,7 @@ function render(){
  const ordered=state.filters.sort==='fit'&&window.TasteLabAI?window.TasteLabAI.applyRanking(filtered,context,cachedAI):filtered;
  const visible=ordered.slice(0,12),aiApplied=visible.some(m=>m&&m._aiRanked);
  grid.replaceChildren();
- $('tl-results-count').textContent=visible.length?visible.length+' recommendations · '+(state.library.length?'personalized from your signals':'general discovery')+(aiApplied?' · AI-assisted ranking':''):'No films match these filters';
+ $('tl-results-count').textContent=visible.length?visible.length+' recommendations · '+(visible.some(m=>m._tastePersonalized)?'personalized from your signals':'general discovery')+(aiApplied?' · AI-assisted ranking':''):'No films match these filters';
  if(!visible.length){
   const c=el('div','tl-empty-card');c.appendChild(el('span','tl-empty-symbol','◈'));
   c.appendChild(el('strong','','No fresh films match this selection.'));
@@ -663,6 +726,7 @@ function closeTasteTrailer(){
  if(trigger&&trigger.isConnected)trigger.focus({preventScroll:true});
 }
 function readFilters(){
+ state.filters={title:'',genre:'any',excludeGenre:'any',yearFrom:'any',yearTo:'any',rating:'0',votes:'0',runtimeMin:'0',runtimeMax:'0',language:'any',focusAspect:'any',avoidAspect:'any',focusTheme:'any',sort:'fit'};
  try{const x=JSON.parse(localStorage.getItem(FILTER_KEY)||'{}');if(x&&typeof x==='object')state.filters=Object.assign(state.filters,x);}catch(_){}
  const ids={title:'tl-title-filter',genre:'tl-genre-filter',excludeGenre:'tl-exclude-genre-filter',yearFrom:'tl-year-from-filter',yearTo:'tl-year-to-filter',rating:'tl-rating-filter',votes:'tl-votes-filter',runtimeMin:'tl-runtime-min-filter',runtimeMax:'tl-runtime-max-filter',language:'tl-original-language',focusAspect:'tl-focus-aspect',avoidAspect:'tl-avoid-aspect',focusTheme:'tl-focus-theme',sort:'tl-sort-filter'};
  Object.entries(ids).forEach(([key,id])=>{const node=$(id);if(node&&state.filters[key]!==undefined)node.value=state.filters[key];});
@@ -683,64 +747,70 @@ function resetFilters(){
  collectFilters();render();
 }
 function saveFeedback(m,action){
- const year=String(m.release_date||'').slice(0,4),key=String(m.id||'')+'|'+normTitle(m.title);
+ const year=String(m.release_date||'').slice(0,4),key=String(m.id||'')+'|'+normTitle(m.title)+'|'+year;
  const entry={id:m.id,key,title:String(m.title||'').slice(0,180),year,action,genre_ids:Array.isArray(m.genre_ids)?m.genre_ids.slice(0,12):[],overview:String(m.overview||'').slice(0,1600),updatedAt:new Date().toISOString()};
- state.feedback=state.feedback.filter(x=>String(x.key||'')!==key&&!(normTitle(x.title)===normTitle(entry.title)&&String(x.year||'')===year));
+ state.feedback=state.feedback.filter(x=>String(x.key||'')!==key&&!(m.id&&String(x.id||'')===String(m.id))&&!(normTitle(entry.title)&&normTitle(x.title)===normTitle(entry.title)&&String(x.year||'')===year));
  state.feedback.push(entry);state.feedback=state.feedback.slice(-1000);safeStore(FEEDBACK_KEY,state.feedback);
  renderProfile(state.profile||{});render();toast(action==='more-like-this'?'Saved. Related genres get a small boost.':action==='not-for-me'?'Saved. This film will be hidden from discovery.':'Saved. This film will be excluded from discovery.');
 }
 async function load(options){
- const o=options||{},activeAccountKey=currentAccountKey();
+ const o=options||{},activeAccountKey=currentAccountKey(),auth=window.FrameRateAuth;
+ const context=auth?.captureDataContext?.(),reset=auth?.getCollectionResetMarker?.('fr_lb_zip_library')||0;
  if(state.activeAccountKey!==null&&state.activeAccountKey!==activeAccountKey){state.candidates=[];state.profile=null;state.feedback=[];state.impressions=[];state.watchlist=[];state.library=[];}
  state.activeAccountKey=activeAccountKey;
  const token=++state.loadToken,rebuild=Boolean(o.forceProfile),refresh=Boolean(o.refreshCandidates);
+ const isCurrent=()=>token===state.loadToken&&(!context||auth.isCurrentDataContext(context))&&reset===(auth?.getCollectionResetMarker?.('fr_lb_zip_library')||0);
  $('tl-rebuild-profile').disabled=true;$('tl-refresh-recommendations').disabled=true;
  setStatus(rebuild?'Re-reading ratings and reviews, then rebuilding the profile…':'Reading your account library and preparing recommendations…');
  try{
   let fullLibrary=null;
   if(window.FrameRateLibraryStore){
-   try{fullLibrary=await window.FrameRateLibraryStore.get();}
+   try{fullLibrary=await window.FrameRateLibraryStore.get(context?.scope,reset);}
    catch(error){console.warn('[Taste Lab] Could not read the full IndexedDB archive; using the synced browser snapshot:',error);}
   }
-  if(token!==state.loadToken)return;
+  if(!isCurrent())return;
   state.library=(Array.isArray(fullLibrary)?fullLibrary:readArray('fr_lb_zip_library')).filter(x=>x&&x.title);
   if(!Array.isArray(fullLibrary)&&state.library.length&&window.FrameRateLibraryStore){
-   try{await window.FrameRateLibraryStore.set(state.library);}
+   try{await window.FrameRateLibraryStore.set(state.library,context?.scope,reset);}
    catch(error){console.warn('[Taste Lab] Could not migrate the account library to IndexedDB:',error);}
   }
-  if(token!==state.loadToken)return;
+  if(!isCurrent())return;
+  state.importedCount=state.library.length;state.importedRatedCount=state.library.filter(x=>Number(x.rating)>0&&Number(x.rating)<=5).length;
+  state.library=mergeTasteRows(state.library,starterRows());renderStarter();
   state.watchlist=readArray('fr_watchlist').filter(x=>x&&x.title);
   state.feedback=readArray(FEEDBACK_KEY).filter(x=>x&&x.title);
   state.impressions=readArray(IMPRESSIONS_KEY).filter(x=>x&&(x.id||x.title));
   accountStatus();metrics(null);readFilters();
-  state.profile=await window.TasteProfileBuilder.build(state.library,{force:rebuild});
-  if(token!==state.loadToken)return;
-  renderProfile(state.profile);$('tl-import-note').classList.toggle('tl-hidden',state.library.length>0);
+  const profile=await window.TasteProfileBuilder.build(state.library,{force:rebuild,isCurrent});
+  if(!isCurrent())return;
+  state.profile=profile;
+  renderProfile(state.profile);$('tl-import-note').classList.toggle('tl-hidden',state.importedCount>0);
   if(refresh){
    setTuneStatus('Searching the catalogue and matching your filters…','working');
    setStatus(state.library.length?'Searching a fresh catalogue batch against your taste signals…':'Loading a new catalogue batch. Import history to personalize it…');
-   state.candidates=await fetchCandidateBatch();safeStore(CURRENT_BATCH_KEY,state.candidates);
+   const candidates=await fetchCandidateBatch();if(!isCurrent())return;state.candidates=candidates;safeStore(CURRENT_BATCH_KEY,state.candidates);
   }else if(!state.candidates.length){
    let cachedBatchExists=false;
    try{
     const cachedRaw=localStorage.getItem(CURRENT_BATCH_KEY);
     if(cachedRaw!==null){const parsed=JSON.parse(cachedRaw);if(Array.isArray(parsed)){state.candidates=parsed;cachedBatchExists=true;}}
    }catch(_){}
-   if(!cachedBatchExists){setStatus('Preparing the first recommendation batch…','warning');state.candidates=await fetchCandidateBatch();safeStore(CURRENT_BATCH_KEY,state.candidates);}
+   if(!cachedBatchExists){setStatus('Preparing the first recommendation batch…','warning');const candidates=await fetchCandidateBatch();if(!isCurrent())return;state.candidates=candidates;safeStore(CURRENT_BATCH_KEY,state.candidates);}
   }
-  if(token!==state.loadToken)return;
+  if(!isCurrent())return;
   render();
   if(!state.candidates.length){setStatus('No fresh matches were returned for this page and filter combination. Try another filter or refresh for a different catalogue batch.','warning');setTuneStatus('No matches in this batch. Widen one or more filters, then search again.','error');}
   else if(!state.library.length){setStatus('Showing fresh catalogue picks. Import Letterboxd history to personalize genres and themes.','warning');setTuneStatus(state.candidates.length+' fresh catalogue candidates loaded. Import Letterboxd history to personalize the ranking.','ready');}
-  else{setStatus('Profile ready. '+state.library.length+' imported films checked; recent recommendations and watchlist entries are filtered out.');setTuneStatus(state.candidates.length+' candidates loaded. Your watched films and recent recommendations are filtered out.','ready');}
+  else{setStatus('Profile ready. '+state.importedCount+' imported films checked; recent recommendations and watchlist entries are filtered out.');setTuneStatus(state.candidates.length+' candidates loaded. Your watched films and recent recommendations are filtered out.','ready');}
  }catch(error){
-  if(token!==state.loadToken)return;
+  if(!isCurrent())return;
   console.error('[Taste Lab] Could not load recommendations:',error);
   const message=error&&error.message?error.message:'Something went wrong while loading Taste Lab.';
   const displayed=/failed to send a request to the edge function/i.test(message)?'The browser could not reach movie-data-proxy. Deploy the latest Supabase function, then check Supabase Logs if it continues.':message;setStatus(displayed,'error');setTuneStatus(displayed,'error');
- }finally{if(token===state.loadToken){$('tl-rebuild-profile').disabled=false;$('tl-refresh-recommendations').disabled=false;accountStatus();updateAiButton();}}
+ }finally{if(isCurrent()){$('tl-rebuild-profile').disabled=false;$('tl-refresh-recommendations').disabled=false;accountStatus();updateAiButton();}}
 }
 function init(){
+ const starterApply=$('tl-starter-apply');if(starterApply)starterApply.addEventListener('click',()=>{if(window.TasteLabExperience)window.TasteLabExperience.setStep('discover');void load({forceProfile:true,refreshCandidates:true});});
  $('tl-rebuild-profile').addEventListener('click',()=>load({forceProfile:true,refreshCandidates:true}));
  const aiButton=$('tl-ai-rank');if(aiButton)aiButton.addEventListener('click',()=>void improveWithAI());
  $('tl-refresh-recommendations').addEventListener('click',()=>load({refreshCandidates:true}));
@@ -753,12 +823,19 @@ function init(){
  ['tl-tune-discover','tl-tune-discover-bottom'].forEach(id=>{const button=$(id);if(button)button.addEventListener('click',runDiscovery);});
  $('tl-reset-feedback').addEventListener('click',()=>{
   if(!state.feedback.length){toast('There is no discovery feedback to reset yet.');return;}
-  if(!window.confirm('Reset Taste Lab feedback for this browser profile? Your imported film history will stay untouched.'))return;
-  state.feedback=[];safeStore(FEEDBACK_KEY,state.feedback);renderProfile(state.profile||{});void load({refreshCandidates:false});toast('Discovery feedback reset.');
+  if(!window.confirm('Reset Taste Lab feedback for this profile? If signed in, this change will sync to your account. Imported film history will stay untouched.'))return;
+  if(typeof window.FrameRateAuth?.resetSyncedCollection==='function')window.FrameRateAuth.resetSyncedCollection(FEEDBACK_KEY);else safeStore(FEEDBACK_KEY,[]);
+  state.feedback=[];renderProfile(state.profile||{});void load({refreshCandidates:false});toast('Discovery feedback reset.');
  });
  updateModes();readFilters();
+ $('tl-language')?.addEventListener('change',()=>queueMicrotask(()=>{if(state.profile){renderStarter();render();}}));
+ window.addEventListener('framerateprofilechanging',()=>{
+  ++state.loadToken;state.activeAccountKey=null;state.library=[];state.watchlist=[];state.feedback=[];state.impressions=[];state.candidates=[];state.profile=null;state.importedCount=0;state.importedRatedCount=0;state.aiBusy=false;
+  $('tl-results-grid').replaceChildren();$('tl-results-count').textContent='Switching profile…';$('tl-starter-films').replaceChildren();$('tl-starter').classList.add('tl-hidden');
+  state.mode='balanced';updateModes();readFilters();renderProfile({});accountStatus();updateAiButton();closeTasteTrailer();setAiStatus(aiMessage('aiStatusReady','AI ranking is optional.'),'ready');
+ });
  window.addEventListener('frameratedataready',()=>{accountStatus();void load({refreshCandidates:false});});
- window.addEventListener('storage',e=>{if(['fr_lb_zip_library','fr_watchlist',FEEDBACK_KEY,FILTER_KEY,IMPRESSIONS_KEY,CURRENT_BATCH_KEY].includes(e.key))void load({refreshCandidates:false});});
+ window.addEventListener('storage',e=>{if(['fr_data_reset_markers_v1','fr_lb_zip_library','fr_watchlist',FEEDBACK_KEY,FILTER_KEY,IMPRESSIONS_KEY,CURRENT_BATCH_KEY,STARTER_KEY].includes(e.key))void load({refreshCandidates:false});});
  document.querySelectorAll('[data-tl-close-trailer]').forEach(node=>node.addEventListener('click',closeTasteTrailer));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tl-trailer-modal').classList.contains('tl-hidden'))closeTasteTrailer();});
  void load({refreshCandidates:false});
