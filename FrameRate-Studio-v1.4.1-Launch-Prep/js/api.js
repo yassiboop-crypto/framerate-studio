@@ -369,16 +369,16 @@ const Api = {
         <div class="flex items-center justify-between">
           <label for="cfgAiModelSelect" class="block text-lbGreen font-bold uppercase font-mono text-[11px]">Select AI Model:</label>
           <div class="flex items-center gap-1.5">
-            <button type="button" aria-label="Load AI models using the selected provider key" onclick="Api.fetchAndPopulateModels()" class="px-2.5 py-1 rounded-lg bg-lbGreen/15 hover:bg-lbGreen/25 border border-lbGreen/40 text-lbGreen font-mono text-[10px] font-bold transition">
+            <button type="button" aria-label="Load AI models using the selected provider key" data-fr-click="click-Api-fetchAndPopulateModels" class="px-2.5 py-1 rounded-lg bg-lbGreen/15 hover:bg-lbGreen/25 border border-lbGreen/40 text-lbGreen font-mono text-[10px] font-bold transition">
               ↻ Load Models from Key
             </button>
-            <button type="button" aria-label="Test the selected AI model" onclick="Api.testSelectedModel()" class="px-2.5 py-1 rounded-lg bg-frOrange/15 hover:bg-frOrange/25 border border-frOrange/40 text-frOrange font-mono text-[10px] font-bold transition">
+            <button type="button" aria-label="Test the selected AI model" data-fr-click="click-Api-testSelectedModel" class="px-2.5 py-1 rounded-lg bg-frOrange/15 hover:bg-frOrange/25 border border-frOrange/40 text-frOrange font-mono text-[10px] font-bold transition">
               ⚡ Test
             </button>
           </div>
         </div>
-        <select id="cfgAiModelSelect" aria-label="Select AI model" onchange="Api.handleModelSelectChange(this.value)" class="w-full theme-input rounded-xl px-3 py-2 text-xs font-mono font-bold focus:outline-none cursor-pointer"></select>
-        <input id="cfgCustomModelInput" type="text" aria-label="Custom AI model identifier" placeholder="Or type any custom Model ID..." oninput="Api.handleCustomModelInput(this.value)" class="w-full theme-input rounded-xl px-3 py-1.5 text-[11px] font-mono focus:outline-none">
+        <select id="cfgAiModelSelect" aria-label="Select AI model" data-fr-change="change-Api-handleModelSelectChange-this-value" class="w-full theme-input rounded-xl px-3 py-2 text-xs font-mono font-bold focus:outline-none cursor-pointer"></select>
+        <input id="cfgCustomModelInput" type="text" aria-label="Custom AI model identifier" placeholder="Or type any custom Model ID..." data-fr-input="input-Api-handleCustomModelInput-this-value" class="w-full theme-input rounded-xl px-3 py-1.5 text-[11px] font-mono focus:outline-none">
         <p id="modelStatusHint" class="text-[10px] font-mono theme-text-muted"></p>
       `;
       container.appendChild(modelBox);
@@ -438,31 +438,31 @@ const Api = {
         <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl theme-subcard border border-frOrange/30">
           <div class="flex flex-wrap items-center gap-2">
             <!-- 1. Copy Card as Real PNG Image to Clipboard -->
-            <button type="button" onclick="App.openShareSheet()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-frOrange to-frAmber text-white text-xs font-extrabold shadow-lg shadow-frOrange/25 hover:opacity-95 transition flex items-center gap-2">
+            <button type="button" data-fr-click="click-App-openShareSheet" class="px-4 py-2 rounded-xl bg-gradient-to-r from-frOrange to-frAmber text-white text-xs font-extrabold shadow-lg shadow-frOrange/25 hover:opacity-95 transition flex items-center gap-2">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
               <span>Open Share Studio</span>
             </button>
 
             <!-- 2. Download HD PNG Image -->
-            <button type="button" onclick="Api.exportCineCardImage('download')" class="px-3.5 py-2 rounded-xl bg-lbGreen/15 hover:bg-lbGreen/25 border border-lbGreen/40 text-lbGreen text-xs font-extrabold transition flex items-center gap-1.5">
+            <button type="button" data-fr-click="click-Api-exportCineCardImage-download" class="px-3.5 py-2 rounded-xl bg-lbGreen/15 hover:bg-lbGreen/25 border border-lbGreen/40 text-lbGreen text-xs font-extrabold transition flex items-center gap-1.5">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Download Image (PNG)</span>
             </button>
 
             <!-- 3. Share Image to WhatsApp -->
-            <button type="button" onclick="App.shareToSocial('whatsapp')" class="px-3 py-2 rounded-xl theme-input hover:border-lbGreen text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" data-fr-click="click-App-shareToSocial-whatsapp" class="px-3 py-2 rounded-xl theme-input hover:border-lbGreen text-xs font-bold transition flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-lbGreen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               <span>WhatsApp</span>
             </button>
 
             <!-- 4. Share Image to X / Twitter -->
-            <button type="button" onclick="App.shareToSocial('x')" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" data-fr-click="click-App-shareToSocial-x" class="px-3 py-2 rounded-xl theme-input hover:border-frOrange text-xs font-bold transition flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
               <span>Post on X</span>
             </button>
 
             <!-- 5. 1-Click Log on Letterboxd -->
-            <button type="button" onclick="Api.openAndLogOnLetterboxd()" class="px-3 py-2 rounded-xl theme-input hover:border-lbGreen text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" data-fr-click="click-Api-openAndLogOnLetterboxd" class="px-3 py-2 rounded-xl theme-input hover:border-lbGreen text-xs font-bold transition flex items-center gap-1.5">
               <span>Open Letterboxd</span>
             </button>
           </div>
@@ -470,9 +470,9 @@ const Api = {
           <!-- Card Layout Ratio Switcher -->
           <div class="flex items-center gap-1">
             <span class="text-[10px] font-mono uppercase theme-text-muted mr-1">Ratio:</span>
-            <button type="button" onclick="Api.setCineCardLayout('wide')" class="px-2.5 py-1 rounded-lg theme-input text-[10px] font-mono font-bold hover:border-frOrange">Wide 16:9</button>
-            <button type="button" onclick="Api.setCineCardLayout('square')" class="px-2.5 py-1 rounded-lg theme-input text-[10px] font-mono font-bold hover:border-frOrange">Square 1:1</button>
-            <button type="button" onclick="Api.setCineCardLayout('story')" class="px-2.5 py-1 rounded-lg theme-input text-[10px] font-mono font-bold hover:border-frOrange">Story 9:16</button>
+            <button type="button" data-fr-click="click-Api-setCineCardLayout-wide" class="px-2.5 py-1 rounded-lg theme-input text-[10px] font-mono font-bold hover:border-frOrange">Wide 16:9</button>
+            <button type="button" data-fr-click="click-Api-setCineCardLayout-square" class="px-2.5 py-1 rounded-lg theme-input text-[10px] font-mono font-bold hover:border-frOrange">Square 1:1</button>
+            <button type="button" data-fr-click="click-Api-setCineCardLayout-story" class="px-2.5 py-1 rounded-lg theme-input text-[10px] font-mono font-bold hover:border-frOrange">Story 9:16</button>
           </div>
         </div>
 

@@ -4,6 +4,14 @@
   const KEY = 'fr_workspace_draft';
   let timer = null;
   let restoring = false;
+  let profileChanging = false;
+  const captureContext = () => window.FrameRateAuth?.captureDataContext?.();
+  const currentContext = context => !context || window.FrameRateAuth?.isCurrentDataContext?.(context);
+  window.addEventListener('framerateprofilechanging', () => {
+    clearTimeout(timer);
+    profileChanging = true;
+    tasteLabFilmSelectedThisPage = false;
+  });
   let restoreQueued = false;
   let tasteLabFilmSelectedThisPage = false;
   window.addEventListener('frameratestudio:taste-film-selected', () => { tasteLabFilmSelectedThisPage = true; });
@@ -53,8 +61,8 @@
     };
   }
 
-  function saveNow() {
-    if (restoring) return;
+  function saveNow(context = captureContext()) {
+    if (restoring || profileChanging || !currentContext(context)) return;
     try {
       const draft = capture();
       if (draft) localStorage.setItem(KEY, JSON.stringify(draft));
@@ -64,9 +72,10 @@
   }
 
   function scheduleSave() {
-    if (restoring) return;
+    if (restoring || profileChanging) return;
+    const context = captureContext();
     clearTimeout(timer);
-    timer = setTimeout(saveNow, 280);
+    timer = setTimeout(() => saveNow(context), 280);
   }
 
   async function restoreFromStorage() {
@@ -84,6 +93,8 @@
     catch (_) { draft = null; }
     if (!draft || typeof draft !== 'object') { window.dispatchEvent(new CustomEvent('framerateworkspace:restored')); return; }
 
+    clearTimeout(timer);
+    const context = captureContext();
     restoring = true;
     try {
       const app = window.App;
@@ -98,10 +109,11 @@
         } else if (!selection.source && originalFilm.id) {
           selection.source = 'tmdb';
         }
-        try { await app.selectFilm(selection, null); }
+        try { if (await app.selectFilm(selection, null) === false) return; }
         catch (error) { console.warn('[FrameRate Workspace] Film preview could not be restored:', error); }
       }
 
+      if (!currentContext(context)) return;
       const st = app.state;
       st.step = Math.min(4, Math.max(1, Number(draft.step || 1)));
       st.film = originalFilm || st.film || null;
@@ -160,7 +172,7 @@
       if (restoreQueued) {
         restoreQueued = false;
         setTimeout(restoreFromStorage, 0);
-      } else {
+      } else if (currentContext(context)) {
         window.dispatchEvent(new CustomEvent('framerateworkspace:restored'));
       }
     }
@@ -170,7 +182,8 @@
     // Wait for auth to replace any account-owned local snapshot. Guest browsers
     // can restore their current draft immediately.
     if (!localStorage.getItem('fr_cloud_owner_id')) restoreFromStorage();
-    window.addEventListener('frameratedataready', () => restoreFromStorage());
+    else profileChanging = true;
+    window.addEventListener('frameratedataready', () => { profileChanging = false; restoreFromStorage(); });
 
     const watchRoot = document.querySelector('main');
     ['input', 'change', 'click'].forEach(eventName => {
@@ -194,8 +207,9 @@
       const original = window.App?.[name];
       if (typeof original !== 'function' || original.__frWrapped) return;
       const wrapped = function (...args) {
+        const context = captureContext();
         const result = original.apply(this, args);
-        if (result && typeof result.then === 'function') return result.finally(scheduleSave);
+        if (result && typeof result.then === 'function') return result.finally(() => { if (currentContext(context)) scheduleSave(); });
         scheduleSave();
         return result;
       };

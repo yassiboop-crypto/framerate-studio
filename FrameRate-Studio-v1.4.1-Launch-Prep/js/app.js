@@ -156,7 +156,8 @@ const App = {
         if (tasteDeepLinkHandled) return;
         tasteDeepLinkHandled = true;
         this.selectFilm(item)
-          .then(() => {
+          .then(selected => {
+            if (selected === false) return;
             this.goToStep(1);
             // Protect this explicit film choice from any later auth/cloud restore event.
             window.dispatchEvent(new CustomEvent('frameratestudio:taste-film-selected', { detail: { id: tasteMovieId } }));
@@ -187,7 +188,7 @@ const App = {
         return;
       }
       const s = document.createElement('script');
-      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.src = 'vendor/jszip.min.js';
       s.setAttribute('data-jszip', 'true');
       s.onload = () => resolve(window.JSZip);
       s.onerror = () => reject(new Error('Failed to load JSZip'));
@@ -207,7 +208,7 @@ const App = {
             <svg class="w-4 h-4 text-lbGreen" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="3.2"/><circle cx="12" cy="12" r="3.2"/><circle cx="18" cy="12" r="3.2"/></svg>
             <span>Letterboxd Library Importer (.ZIP Archive, .CSV & RSS)</span>
           </h3>
-          <button onclick="App.toggleModal('rssModal')" class="theme-text-muted hover:text-frOrange p-1">
+          <button data-fr-click="click-App-toggleModal-rssmodal" class="theme-text-muted hover:text-frOrange p-1">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
@@ -220,15 +221,15 @@ const App = {
               <span id="zipUploadTitle">Import Letterboxd Export (.ZIP) or .CSV</span>
             </div>
             <p class="text-[11px] theme-text-muted">Merges watched.csv, ratings.csv, diary.csv, reviews.csv &amp; likes automatically!</p>
-            <input id="lbArchiveInput" type="file" accept=".zip,.csv,application/zip,text/csv" multiple onchange="App.handleArchiveUpload(event)" class="hidden">
+            <input id="lbArchiveInput" type="file" accept=".zip,.csv,application/zip,text/csv" multiple data-fr-change="change-App-handleArchiveUpload-event" class="hidden">
           </label>
 
           <!-- Optional RSS Sync Box -->
           <div class="md:col-span-5 theme-subcard rounded-2xl p-3.5 flex flex-col justify-between space-y-2">
             <span class="text-[11px] font-bold theme-text-secondary">Or Sync Public Diary via RSS:</span>
             <div class="flex gap-1.5">
-              <input id="rssUsernameInput" type="text" placeholder="Username (e.g. 3b3aliy)..." onkeydown="if(event.key==='Enter') App.fetchRssDiary()" class="flex-1 theme-input rounded-xl px-3 py-2 text-xs focus:outline-none">
-              <button onclick="App.fetchRssDiary()" class="px-3.5 py-2 rounded-xl bg-frOrange text-white font-extrabold text-xs hover:opacity-90 transition shrink-0">RSS</button>
+              <input id="rssUsernameInput" type="text" placeholder="Username (e.g. 3b3aliy)..." data-fr-keydown="keydown-rss-enter" class="flex-1 theme-input rounded-xl px-3 py-2 text-xs focus:outline-none">
+              <button data-fr-click="click-App-fetchRssDiary" class="px-3.5 py-2 rounded-xl bg-frOrange text-white font-extrabold text-xs hover:opacity-90 transition shrink-0">RSS</button>
             </div>
             <p class="text-[10px] theme-text-muted leading-tight">RSS only shows dated Diary logs. Use .ZIP for your complete Watched, Ratings &amp; Reviews history.</p>
             <p class="text-[10px] theme-text-muted leading-relaxed">RSS uses third-party CORS relay services to read a public feed. Relay operators may see the feed URL and request metadata. Use ZIP import when you prefer not to send a feed URL to those services.</p>
@@ -239,18 +240,18 @@ const App = {
         <div id="lbLibraryControls" class="hidden space-y-2.5 pt-2 border-t theme-border shrink-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div id="lbLibraryStats" class="text-[11px] font-mono font-bold text-lbGreen"></div>
-            <button onclick="App.clearSavedLbLibrary()" class="text-[11px] text-rose-400 hover:underline font-semibold">Clear Imported Library</button>
+            <button data-fr-click="click-App-clearSavedLbLibrary" class="text-[11px] text-rose-400 hover:underline font-semibold">Clear Imported Library</button>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
             <div class="relative flex-1">
-              <input id="lbModalSearchInput" type="text" placeholder="Search your imported films by title, year, or review..." oninput="App.handleLbModalSearch(this.value)" class="w-full theme-input rounded-xl pl-3.5 pr-8 py-2 text-xs focus:outline-none">
+              <input id="lbModalSearchInput" type="text" placeholder="Search your imported films by title, year, or review..." data-fr-input="input-App-handleLbModalSearch-this-value" class="w-full theme-input rounded-xl pl-3.5 pr-8 py-2 text-xs focus:outline-none">
             </div>
             <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0" id="lbModalFilterPills">
-              <button onclick="App.setLbModalFilter('all')" data-lb-filter="all" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-lbGreen text-black">All</button>
-              <button onclick="App.setLbModalFilter('rated')" data-lb-filter="rated" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold theme-input">Rated ★</button>
-              <button onclick="App.setLbModalFilter('reviewed')" data-lb-filter="reviewed" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold theme-input">Has Review</button>
-              <button onclick="App.setLbModalFilter('liked')" data-lb-filter="liked" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold theme-input">Liked ♥</button>
+              <button data-fr-click="click-App-setLbModalFilter-all" data-lb-filter="all" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-lbGreen text-black">All</button>
+              <button data-fr-click="click-App-setLbModalFilter-rated" data-lb-filter="rated" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold theme-input">Rated ★</button>
+              <button data-fr-click="click-App-setLbModalFilter-reviewed" data-lb-filter="reviewed" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold theme-input">Has Review</button>
+              <button data-fr-click="click-App-setLbModalFilter-liked" data-lb-filter="liked" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold theme-input">Liked ♥</button>
             </div>
           </div>
         </div>
@@ -649,13 +650,78 @@ const App = {
     );
   },
 
+  captureDataContext() {
+    return window.FrameRateAuth?.captureDataContext?.() || { scope: 'guest', generation: 0 };
+  },
+
+  isCurrentDataContext(context) {
+    return window.FrameRateAuth?.isCurrentDataContext?.(context) ?? true;
+  },
+
+  resetFilmFields() {
+    Object.assign(this.state, {
+      rating: 4.0, hoverRating: null, watched: true, liked: false, rewatch: false,
+      spoilers: false, watchedDate: new Date().toISOString().slice(0, 10),
+      format: 'Cinema', vibes: ['Atmospheric'],
+      notes: { craft: '', soul: '', friction: '', free: '' }, importedReview: '', importedTags: []
+    });
+    for (const id of ['noteCraft', 'noteSoul', 'noteFriction', 'noteFreeThought', 'customBackdropUrl']) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    }
+    const date = document.getElementById('watchedDateInput');
+    if (date) date.value = this.state.watchedDate;
+    const spoilers = document.getElementById('spoilersCheckbox');
+    if (spoilers) spoilers.checked = false;
+    for (let i = 1; i <= 3; i++) {
+      const el = document.getElementById('reviewVariation' + i);
+      if (el) el.textContent = window.I18n?.t?.('v' + i + '_placeholder') || '';
+    }
+    const quote = document.getElementById('cardQuotePreview');
+    if (quote) quote.textContent = '';
+    this.renderFormatChips();
+    this.renderVibeChips();
+    this.updateStarUI(this.state.rating, false);
+    this.updateDiaryActionButtons();
+  },
+
+  resetForProfileChange() {
+    this.resetWorkspace(false);
+    this.lbLibrary = [];
+    this.lbFilterMode = 'all';
+    this.lbSearchQuery = '';
+    const title = document.getElementById('zipUploadTitle');
+    if (title) title.textContent = 'Import Letterboxd Export (.ZIP) or .CSV';
+    ++this.libraryLoadGeneration;
+    this.renderLbLibraryModal();
+    this.state.dna = { top4: '', lens: '', avoid: '' };
+    for (const id of ['dnaTop4', 'dnaLens', 'dnaAvoid', 'rssUsernameInput']) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    }
+    this.closeShareSheet();
+  },
+
+  selectionGeneration: 0,
+  libraryLoadGeneration: 0,
+  libraryMutationGeneration: 0,
+
   async selectFilm(item, diaryOverrides = null) {
+    const context = this.captureDataContext();
+    const generation = ++this.selectionGeneration;
     this.hideLiveSuggestions();
     const details = await Api.getMovieDetails(item);
+    if (!this.isCurrentDataContext(context) || generation !== this.selectionGeneration) return false;
     // Preserve the catalog source for workspace restore; iTunes IDs must not be
     // mistaken for TMDB IDs when a saved draft is reopened on another device.
     if (item?.source) details.source = item.source;
     if (item?.curatedSlug) details.curatedSlug = item.curatedSlug;
+    const previous = this.state.film;
+    const sameFilm = previous && (
+      (previous.id != null && details.id != null && String(previous.id) === String(details.id) && (previous.source || '') === (details.source || '')) ||
+      (String(previous.title || '').trim().toLowerCase() === String(details.title || '').trim().toLowerCase() && String(previous.year || '') === String(details.year || ''))
+    );
+    if (!sameFilm) this.resetFilmFields();
     this.state.film = details;
     this.closeTrailer();
     this.updateTrailerButton();
@@ -663,7 +729,7 @@ const App = {
     // Check if user has this film in their imported Letterboxd library
     const lbData = diaryOverrides || this.findInLbLibrary(details.title, details.year);
 
-    if (lbData) {
+    if (lbData && !sameFilm) {
       this.state.watched = true;
       if (typeof lbData.rating === 'number' && !isNaN(lbData.rating) && lbData.rating > 0) {
         this.setStars(lbData.rating);
@@ -694,7 +760,7 @@ const App = {
 
       this.updateDiaryActionButtons();
       this.renderUserLbBanner(lbData);
-    } else {
+    } else if (!sameFilm) {
       this.state.importedReview = '';
       this.state.importedTags = [];
       document.getElementById('userLbImportedBanner')?.classList.add('hidden');
@@ -748,7 +814,7 @@ const App = {
     document.getElementById('miniBarDirector').textContent = `Directed by ${details.director}`;
 
     const primaryBackdrop = details.backdrop || (details.backdrops && details.backdrops[0]) || details.poster;
-    this.setFullPageBackdrop(primaryBackdrop);
+    if (!sameFilm || !this.state.activeBackdropUrl) this.setFullPageBackdrop(primaryBackdrop);
     this.renderBackdropsGallery(details.backdrops || [primaryBackdrop]);
     this.syncCineCard();
 
@@ -758,6 +824,7 @@ const App = {
         ? `Loaded "${details.title}" + Your Letterboxd Rating & Data!`
         : `Loaded "${details.title}" (${details.year})`
     );
+    return true;
   },
 
   updateTrailerButton() {
@@ -1169,7 +1236,13 @@ const App = {
       badge.textContent = 'Generating with AI...';
     }
 
+    const context = this.captureDataContext();
+    const generation = this.selectionGeneration;
     const out = await Api.generateReviewsWithAI(prompt, this.state, lang);
+    if (!this.isCurrentDataContext(context) || generation !== this.selectionGeneration) {
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+      return;
+    }
 
     document.getElementById('reviewVariation1').textContent = out.v1;
     document.getElementById('reviewVariation2').textContent = out.v2;
@@ -1593,19 +1666,26 @@ const App = {
   },
 
   async loadSavedLbLibrary() {
+    const context = this.captureDataContext();
+    const generation = ++this.libraryLoadGeneration;
+    const mutation = this.libraryMutationGeneration;
+    const reset = window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0;
+    const isCurrent = () => this.isCurrentDataContext(context) && generation === this.libraryLoadGeneration &&
+      mutation === this.libraryMutationGeneration && reset === (window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0);
     let saved = null;
     try {
-      if (window.FrameRateLibraryStore) saved = await window.FrameRateLibraryStore.get();
+      if (window.FrameRateLibraryStore) saved = await window.FrameRateLibraryStore.get(context.scope, reset);
     } catch (error) {
       console.warn('[FrameRate Library] IndexedDB read failed; using the synced browser copy:', error);
     }
+    if (!isCurrent()) return [];
     if (!Array.isArray(saved) || !saved.length) {
       try {
         const fallback = JSON.parse(localStorage.getItem('fr_lb_zip_library') || '[]');
         if (Array.isArray(fallback)) {
           saved = fallback;
           if (saved.length && window.FrameRateLibraryStore) {
-            try { await window.FrameRateLibraryStore.set(saved); } catch (error) {
+            try { await window.FrameRateLibraryStore.set(saved, context.scope, reset); } catch (error) {
               console.warn('[FrameRate Library] Could not migrate the browser copy to IndexedDB:', error);
             }
           }
@@ -1614,19 +1694,27 @@ const App = {
         console.warn('[FrameRate Library] Could not read the saved Letterboxd library:', error);
       }
     }
+    if (!isCurrent()) return [];
     this.lbLibrary = Array.isArray(saved) ? saved : [];
     this.renderLbLibraryModal();
     return this.lbLibrary;
   },
 
   clearSavedLbLibrary() {
+    ++this.libraryMutationGeneration;
+    ++this.libraryLoadGeneration;
+    const context = this.captureDataContext();
     this.lbLibrary = [];
+    if (window.FrameRateAuth?.resetSyncedCollection) {
+      window.FrameRateAuth.resetSyncedCollection('fr_lb_zip_library');
+    } else {
+      localStorage.removeItem('fr_lb_zip_library');
+    }
     if (window.FrameRateLibraryStore) {
-      void window.FrameRateLibraryStore.clear().catch(error =>
+      void window.FrameRateLibraryStore.clear(context.scope, window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0).catch(error =>
         console.warn('[FrameRate Library] Could not clear the full local archive:', error)
       );
     }
-    localStorage.removeItem('fr_lb_zip_library');
     document.getElementById('lbLibraryControls')?.classList.add('hidden');
     const stage = document.getElementById('rssResultsStage');
     if (stage) {
@@ -1638,6 +1726,11 @@ const App = {
   async handleArchiveUpload(event) {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
+    const context = this.captureDataContext();
+    const mutation = ++this.libraryMutationGeneration;
+    const reset = window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0;
+    const isCurrent = () => this.isCurrentDataContext(context) && mutation === this.libraryMutationGeneration &&
+      reset === (window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0);
 
     const titleEl = document.getElementById('zipUploadTitle');
     if (titleEl) titleEl.textContent = `Reading ${files[0].name}...`;
@@ -1701,6 +1794,7 @@ const App = {
         }
       }
 
+      if (!isCurrent()) return;
       const merged = Array.from(recordsMap.values()).reverse();
       if (!merged.length) {
         if (titleEl) titleEl.textContent = 'Import Letterboxd Export (.ZIP) or .CSV';
@@ -1711,11 +1805,12 @@ const App = {
       this.lbLibrary = merged;
       let fullArchiveSaved = false;
       if (window.FrameRateLibraryStore) {
-        try { fullArchiveSaved = await window.FrameRateLibraryStore.set(merged); }
+        try { fullArchiveSaved = await window.FrameRateLibraryStore.set(merged, context.scope, reset); }
         catch (storageErr) {
           console.warn('[FrameRate Library] Full archive could not be saved to IndexedDB:', storageErr);
         }
       }
+      if (!isCurrent()) return;
       // Keep the existing compact account-sync snapshot for older builds and cloud
       // portability. The complete local archive lives separately in IndexedDB.
       try {
@@ -1732,6 +1827,7 @@ const App = {
         ? `Imported and saved all ${merged.length} Letterboxd films on this browser.`
         : `Imported ${merged.length} films for this session. Full local storage was unavailable; keep this ZIP to re-import later.`);
     } catch (err) {
+      if (!isCurrent()) return;
       console.error('Archive parse error:', err);
       if (titleEl) titleEl.textContent = 'Import Letterboxd Export (.ZIP) or .CSV';
       this.showToast('Error reading file. Make sure it is a valid Letterboxd .ZIP or .CSV');
@@ -1873,6 +1969,8 @@ const App = {
 
     if (!this.lbLibrary.length) {
       controls?.classList.add('hidden');
+      stage.innerHTML = '<div class="col-span-full py-10 text-center text-xs theme-text-muted">No imported Letterboxd films in this profile.</div>';
+      if (statsEl) statsEl.textContent = '';
       return;
     }
 
@@ -1941,7 +2039,9 @@ const App = {
         const searchInput = document.getElementById('movieSearchInput');
         if (searchInput) searchInput.value = entry.title;
 
+        const context = this.captureDataContext();
         const found = await Api.searchMovies(`${entry.title} ${entry.year || ''}`.trim());
+        if (!this.isCurrentDataContext(context)) return;
         if (found.length > 0) {
           await this.selectFilm(found[0], entry);
         } else {
@@ -2070,6 +2170,11 @@ const App = {
   },
 
   async fetchRssDiary() {
+    const context = this.captureDataContext();
+    const mutation = ++this.libraryMutationGeneration;
+    const reset = window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0;
+    const isCurrent = () => this.isCurrentDataContext(context) && mutation === this.libraryMutationGeneration &&
+      reset === (window.FrameRateAuth?.getCollectionResetMarker?.('fr_lb_zip_library') || 0);
     const input = document.getElementById('rssUsernameInput');
     const rawInput = input?.value.trim() || '';
     const stage = document.getElementById('rssResultsStage');
@@ -2187,6 +2292,7 @@ const App = {
       // Stop any slower proxy requests once one source returns a usable feed.
       pendingControllers.forEach(controller => controller.abort());
 
+      if (!isCurrent()) return;
       const incoming = successful.entries;
       // Merge with the existing ZIP/CSV library instead of replacing it.
       const keyFor = entry => `${String(entry.title || '').trim().toLowerCase()}|${String(entry.year || '').trim()}`;
@@ -2211,10 +2317,16 @@ const App = {
       } catch (storageError) {
         console.warn('Could not persist Letterboxd library:', storageError);
       }
+      if (window.FrameRateLibraryStore) {
+        try { await window.FrameRateLibraryStore.set(this.lbLibrary, context.scope, reset); }
+        catch (error) { console.warn('[FrameRate Library] RSS archive save failed:', error); }
+      }
+      if (!isCurrent()) return;
       this.renderLbLibraryModal();
       this.showToast(`Synced ${incoming.length} diary entries from @${username} via ${successful.via}`);
     } catch (error) {
       pendingControllers.forEach(controller => controller.abort());
+      if (!isCurrent()) return;
       console.warn('Letterboxd RSS sync failed:', error);
       stage.innerHTML = `
         <div class="col-span-full text-center py-6 px-4 space-y-2 rounded-2xl bg-frOrange/10 border border-frOrange/30">
@@ -2408,11 +2520,24 @@ const App = {
     this.applyTheme(this.state.theme);
   },
 
-  resetWorkspace() {
+  resetWorkspace(showToast = true) {
+    ++this.selectionGeneration;
+    this.resetFilmFields();
     this.closeTrailer();
     this.state.film = null;
     this.updateTrailerButton();
     this.state.activeBackdropUrl = '';
+    for (const id of ['filmHeroBanner', 'cineCardElement']) {
+      const el = document.getElementById(id);
+      if (el) el.style.backgroundImage = 'none';
+    }
+    for (const id of ['cardPosterImg', 'filmPosterImg', 'miniBarPoster', 'frShareFilmPoster']) {
+      document.getElementById(id)?.removeAttribute('src');
+    }
+    for (const id of ['cardFilmTitle', 'cardFilmYear', 'frShareFilmTitle', 'frShareFilmSubtitle', 'frShareQuote']) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '';
+    }
     this.state.rating = 4.0;
     this.state.watched = true;
     this.state.liked = false;
@@ -2449,7 +2574,7 @@ const App = {
     this.updateStarUI(4.0, false);
     this.updateDiaryActionButtons();
     this.goToStep(1);
-    this.showToast('Workspace reset');
+    if (showToast) this.showToast('Workspace reset');
   },
 
  showToast(message) {
@@ -2814,13 +2939,13 @@ const App = {
     box.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 border-b theme-border pb-3">
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="App.switchArcadeGame('guessr')" aria-label="Play Guess the Film" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${gameId === 'guessr' ? 'bg-frOrange text-white' : 'theme-input'}">
+          <button type="button" data-fr-click="click-App-switchArcadeGame-guessr" aria-label="Play Guess the Film" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${gameId === 'guessr' ? 'bg-frOrange text-white' : 'theme-input'}">
             🎞️ Guess the Film
           </button>
-          <button type="button" onclick="App.switchArcadeGame('director')" aria-label="Play Guess the Director" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${gameId === 'director' ? 'bg-frOrange text-white' : 'theme-input'}">
+          <button type="button" data-fr-click="click-App-switchArcadeGame-director" aria-label="Play Guess the Director" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${gameId === 'director' ? 'bg-frOrange text-white' : 'theme-input'}">
             🎬 Guess the Director
           </button>
-          <button type="button" onclick="App.switchArcadeGame('year')" aria-label="Play Guess the Release Year" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${gameId === 'year' ? 'bg-frOrange text-white' : 'theme-input'}">
+          <button type="button" data-fr-click="click-App-switchArcadeGame-year" aria-label="Play Guess the Release Year" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${gameId === 'year' ? 'bg-frOrange text-white' : 'theme-input'}">
             📅 Guess the Year
           </button>
         </div>
@@ -2832,8 +2957,8 @@ const App = {
           <span class="px-3 py-1 rounded-full bg-frAmber/15 border border-frAmber/40 text-frAmber font-mono text-xs font-black">
             🔥 Streak: <span id="arcadeStreakVal">${this.arcadeState.streak}</span>
           </span>
-          <button type="button" onclick="App.resetArcadeScore()" class="theme-input rounded-lg px-2 py-1 text-[10px] font-bold">Reset score</button>
-          <button type="button" onclick="App.toggleCinemaArcade()" class="theme-text-muted hover:text-rose-400 text-xs font-bold px-2">Close ✕</button>
+          <button type="button" data-fr-click="click-App-resetArcadeScore" class="theme-input rounded-lg px-2 py-1 text-[10px] font-bold">Reset score</button>
+          <button type="button" data-fr-click="click-App-toggleCinemaArcade" class="theme-text-muted hover:text-rose-400 text-xs font-bold px-2">Close ✕</button>
         </div>
       </div>
       <p class="text-xs theme-text-muted">Choose a game above. Correct answers add points and build your streak. Pool: <strong id="arcadePoolCount">loading…</strong> films. A correct film will not repeat in the same game until the available pool has been used up.</p>
@@ -2884,7 +3009,7 @@ const App = {
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
         <div class="md:col-span-5 flex flex-col items-center">
           <div id="guessrMysteryFrame" class="fr-mystery-poster w-40 aspect-[2/3] rounded-2xl overflow-hidden border-2 border-white/20 bg-black relative shadow-xl">
-            <img id="guessrMysteryImg" src="${safeImg(correct.img)}" alt="Mystery film poster, partially obscured until you answer" class="w-full h-full object-cover transition-all duration-500" style="filter: blur(7px) brightness(.88) saturate(.92); transform: scale(1.07);" loading="eager" draggable="false" onerror="App.handleArcadePosterError(this)">
+            <img id="guessrMysteryImg" src="${safeImg(correct.img)}" alt="Mystery film poster, partially obscured until you answer" class="w-full h-full object-cover transition-all duration-500" style="filter: blur(7px) brightness(.88) saturate(.92); transform: scale(1.07);" loading="eager" draggable="false" data-fr-error="error-App-handleArcadePosterError-this">
             ${this.arcadePosterFallbackMarkup()}
             <div class="fr-mystery-veil" aria-hidden="true"><span class="fr-mystery-mark">?</span><span class="fr-mystery-label">MYSTERY POSTER</span></div>
           </div>
@@ -2893,7 +3018,7 @@ const App = {
         <div class="md:col-span-7 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold uppercase font-mono text-frOrange">Guess the Film (+<span id="guessrPtsLabel">400</span> points)</span>
-            <button type="button" id="btnGuessrHint" onclick="App.revealGuessrHint()" class="px-3 py-1 rounded-lg bg-frBlueLight/15 border border-frBlueLight/40 text-frBlueLight text-[11px] font-bold hover:opacity-90 transition">
+            <button type="button" id="btnGuessrHint" data-fr-click="click-App-revealGuessrHint" class="px-3 py-1 rounded-lg bg-frBlueLight/15 border border-frBlueLight/40 text-frBlueLight text-[11px] font-bold hover:opacity-90 transition">
               💡 Show a clue (−100 points)
             </button>
           </div>
@@ -2904,7 +3029,7 @@ const App = {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="guessrChoicesBox">
             ${options.map((option, i) => `
-              <button type="button" onclick="App.submitGuessrAnswer(${i})" class="p-3 rounded-xl theme-input hover:border-frOrange text-left text-xs font-bold transition flex items-center justify-between gap-2">
+              <button type="button" data-fr-click="click-App-submitGuessrAnswer" data-fr-index="${i}" class="p-3 rounded-xl theme-input hover:border-frOrange text-left text-xs font-bold transition flex items-center justify-between gap-2">
                 <span>${safeTitle(option.title)}</span>
                 <span class="text-[10px] font-mono theme-text-muted">Select</span>
               </button>
@@ -2912,7 +3037,7 @@ const App = {
           </div>
 
           <div id="guessrNextBox" class="hidden pt-2 flex justify-end">
-            <button type="button" onclick="App.startGuessrRound()" class="px-5 py-2 rounded-xl bg-lbGreen text-black font-black text-xs">
+            <button type="button" data-fr-click="click-App-startGuessrRound" class="px-5 py-2 rounded-xl bg-lbGreen text-black font-black text-xs">
               Next Film &rarr;
             </button>
           </div>
@@ -3060,7 +3185,7 @@ const App = {
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center py-1">
         <div class="md:col-span-4 flex justify-center">
           <div class="fr-arcade-poster-shell w-36 sm:w-40 aspect-[2/3] rounded-2xl border border-white/15 shadow-xl bg-black">
-            <img src="${safe(correct.img)}" alt="Poster for ${safe(correct.title)}" loading="eager" class="w-full h-full object-cover" onerror="App.handleArcadePosterError(this)">
+            <img src="${safe(correct.img)}" alt="Poster for ${safe(correct.title)}" loading="eager" class="w-full h-full object-cover" data-fr-error="error-App-handleArcadePosterError-this">
             ${this.arcadePosterFallbackMarkup()}
           </div>
         </div>
@@ -3071,12 +3196,12 @@ const App = {
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="directorChoicesBox">
             ${options.map((name, i) => `
-              <button type="button" onclick="App.submitDirectorAnswer(${i})" class="p-3 rounded-xl theme-input hover:border-frOrange text-left text-xs font-bold transition">${safe(name)}</button>
+              <button type="button" data-fr-click="click-App-submitDirectorAnswer" data-fr-index="${i}" class="p-3 rounded-xl theme-input hover:border-frOrange text-left text-xs font-bold transition">${safe(name)}</button>
             `).join('')}
           </div>
           <p id="directorStatusMsg" class="text-xs font-mono font-bold" aria-live="polite">Choose the correct director from the four options.</p>
           <div id="directorNextBox" class="hidden pt-1 flex justify-end">
-            <button type="button" onclick="App.startDirectorQuiz()" class="px-5 py-2 rounded-xl bg-lbGreen text-black font-black text-xs">Next Question →</button>
+            <button type="button" data-fr-click="click-App-startDirectorQuiz" class="px-5 py-2 rounded-xl bg-lbGreen text-black font-black text-xs">Next Question →</button>
           </div>
         </div>
       </div>
@@ -3153,7 +3278,7 @@ const App = {
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center py-1">
         <div class="md:col-span-4 flex justify-center">
           <div class="fr-arcade-poster-shell w-36 sm:w-40 aspect-[2/3] rounded-2xl border border-white/15 shadow-xl bg-black">
-            <img src="${safe(correct.img)}" alt="Poster for ${safe(correct.title)}" loading="eager" class="w-full h-full object-cover" onerror="App.handleArcadePosterError(this)">
+            <img src="${safe(correct.img)}" alt="Poster for ${safe(correct.title)}" loading="eager" class="w-full h-full object-cover" data-fr-error="error-App-handleArcadePosterError-this">
             ${this.arcadePosterFallbackMarkup()}
           </div>
         </div>
@@ -3164,12 +3289,12 @@ const App = {
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="yearChoicesBox">
             ${shuffledOptions.map((year, i) => `
-              <button type="button" onclick="App.submitYearAnswer(${i})" class="p-3 rounded-xl theme-input hover:border-frOrange text-center text-sm font-black font-mono transition">${safe(year)}</button>
+              <button type="button" data-fr-click="click-App-submitYearAnswer" data-fr-index="${i}" class="p-3 rounded-xl theme-input hover:border-frOrange text-center text-sm font-black font-mono transition">${safe(year)}</button>
             `).join('')}
           </div>
           <p id="yearStatusMsg" class="text-xs font-mono font-bold" aria-live="polite">Choose one of the four years.</p>
           <div id="yearNextBox" class="hidden pt-1 flex justify-end">
-            <button type="button" onclick="App.startYearQuiz()" class="px-5 py-2 rounded-xl bg-lbGreen text-black font-black text-xs">Next Question →</button>
+            <button type="button" data-fr-click="click-App-startYearQuiz" class="px-5 py-2 rounded-xl bg-lbGreen text-black font-black text-xs">Next Question →</button>
           </div>
         </div>
       </div>

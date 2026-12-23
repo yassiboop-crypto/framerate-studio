@@ -1,0 +1,20 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' https://lzrpvnwuiqlntpfuqfrz.supabase.co wss://lzrpvnwuiqlntpfuqfrz.supabase.co https://api.themoviedb.org https://webservice.fanart.tv https://itunes.apple.com https://api.groq.com https://api.openai.com https://openrouter.ai https://generativelanguage.googleapis.com https://proxy.cors.dev https://api.allorigins.win https://api.rss2json.com https://api.codetabs.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; media-src 'self' https: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+
+/supabase/*
+  X-Robots-Tag: noindex
+
+/vendor/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/css/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/js/*
+  Cache-Control: public, max-age=3600, must-revalidate
