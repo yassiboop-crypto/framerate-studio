@@ -7,15 +7,16 @@
   <meta name="theme-color" content="#07080a" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="color-scheme" content="dark light" />
-  <title>FrameRate Studio — Every Film. A Point Of View.</title>
+  <title>FrameRate Studio — Edition 02</title>
 
   <!-- Compiled CSS, Google Fonts & pinned local JSZip -->
-  <link rel="stylesheet" href="css/tailwind.generated.css?v=20261223-stability-1" />
+  <link rel="stylesheet" href="css/tailwind.generated.css?v=20261223-edition2" />
   <script src="vendor/jszip.min.js" data-jszip="true"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Alexandria:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Alexandria:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 
 
-  <link rel="stylesheet" href="css/styles.css?v=20261223-stability-1" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223-edition2" />
+  <link rel="stylesheet" href="css/edition.css?v=20261223-edition2" />
 </head>
 <body class="min-h-screen selection:bg-frOrange selection:text-white flex flex-col justify-between transition-colors duration-300">
   <a class="fr-skip-link" href="#main-content">Skip to main content</a>
@@ -28,34 +29,17 @@
   <div id="toastContainer" class="fixed top-24 right-4 z-50 flex flex-col gap-2 pointer-events-none" role="status" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ================= TOP HEADER (FULL-WIDTH STICKY BAR) ================= -->
-  <header class="sticky top-0 z-40 border-b theme-header backdrop-blur-2xl transition-colors duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <header class="fr-masthead sticky top-0 z-40 border-b theme-header backdrop-blur-2xl transition-colors duration-300">
+    <div class="fr-masthead-inner max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       
       <!-- Logo: FrameRate -->
-      <button type="button" aria-label="FrameRate Studio home" class="flex items-center gap-3 cursor-pointer select-none group bg-transparent border-0 p-0 text-left" data-fr-click="click-App-goToStep-1">
-        <svg class="h-9 sm:h-10 w-auto transition-transform duration-300 group-hover:scale-[1.02]" viewBox="0 0 485 110" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="5" y="10" width="34" height="90" rx="6" class="logo-filmstrip"/>
-          <rect x="13" y="18" width="18" height="12" rx="3" class="logo-sprocket"/>
-          <rect x="13" y="38" width="18" height="12" rx="3" class="logo-sprocket"/>
-          <rect x="13" y="58" width="18" height="12" rx="3" class="logo-sprocket"/>
-          <rect x="13" y="78" width="18" height="12" rx="3" class="logo-sprocket"/>
-          <rect x="46" y="10" width="70" height="26" rx="6" fill="url(#frOrangeGrad)"/>
-          <rect x="46" y="42" width="50" height="26" rx="6" fill="#40BCF4"/>
-          <rect x="46" y="74" width="35" height="26" rx="6" fill="#00E054"/>
-          <text x="132" y="72" class="logo-text-primary" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="62" letter-spacing="-1.5">Frame</text>
-          <text x="322" y="72" fill="#FF5522" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="62" letter-spacing="-1.5">Rate</text>
-          <text x="134" y="98" class="logo-text-sub" font-family="'Plus Jakarta Sans', sans-serif" font-weight="700" font-size="11.5" letter-spacing="4.2">EVERY FILM. A POINT OF VIEW.</text>
-          <defs>
-            <linearGradient id="frOrangeGrad" x1="46" y1="10" x2="116" y2="36" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#FF8000"/>
-              <stop offset="1" stop-color="#FF3815"/>
-            </linearGradient>
-          </defs>
-        </svg>
+      <button type="button" aria-label="FrameRate Studio home" class="fr-wordmark" data-fr-click="click-App-goToStep-1">
+        <img src="assets/fr-mark.svg" alt="" width="44" height="44"/>
+        <span class="fr-brand-type">frame<span>rate.</span><small>THE FILM STUDIO</small></span>
       </button>
 
       <!-- Navigation Step Tabs -->
-      <nav class="flex items-center gap-1.5 p-1 rounded-2xl theme-nav-pill text-xs font-bold overflow-x-auto max-w-full">
+      <nav aria-label="Studio workflow" class="fr-workflow flex items-center gap-1.5 p-1 rounded-2xl theme-nav-pill text-xs font-bold overflow-x-auto max-w-full">
         <button data-fr-click="click-App-goToStep-1" id="stepTab-1" class="tab-active px-3.5 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
           <span class="step-badge w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono">1</span>
           <span data-i18n="nav_film">Film & Details</span>
@@ -136,7 +120,7 @@
   </header>
 
   <!-- ================= MAIN WORKSPACE ================= -->
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-12 flex-1 space-y-6">
+  <main id="main-content" class="fr-workspace max-w-6xl w-full mx-auto px-4 sm:px-6 pt-6 pb-12 flex-1 space-y-6">
 
     <!-- Active Film Mini-Bar -->
     <div id="activeFilmMiniBar" class="hidden glass-card rounded-2xl p-3 px-4 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-frOrange">
@@ -162,8 +146,17 @@
 
     <!-- ================= STEP 1: FILM DISCOVERY & SHOWCASE ================= -->
     <div id="page-1" class="space-y-6 animate-fadeIn">
+      <section class="fr-editorial-hero" aria-labelledby="fr-hero-title">
+        <div class="fr-hero-copy">
+          <p class="fr-edition-label"><span></span><span data-i18n="edition_label">THE PERSONAL FILM STUDIO</span><span class="fr-edition-number">02 / 26</span></p>
+          <h1 id="fr-hero-title"><span data-i18n="edition_hero1">Cinema doesn't end</span><br><em data-i18n="edition_hero2">at the credits.</em></h1>
+          <p class="fr-hero-description" data-i18n="edition_description">Your films, your thoughts, your taste. An independent space to remember what you watched and put your own point of view into words.</p>
+          <div class="fr-hero-actions"><a href="#searchBoxWrapper" class="fr-hero-primary" data-i18n="edition_start">Find a film <span aria-hidden="true">↘</span></a><a href="taste-lab.html" class="fr-hero-secondary" data-i18n="edition_discover">Discover something new ↗</a></div>
+        </div>
+        <div class="fr-hero-art" aria-hidden="true"><img src="assets/edition-projector.svg" alt="" width="600" height="400"/><div class="fr-art-caption"><span>FR / 24 FPS</span><span>THE ART OF SEEING</span></div></div>
+      </section>
       
-      <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 relative z-30">
+      <section class="fr-search-panel glass-card rounded-3xl p-5 sm:p-6 space-y-4 relative z-30">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-frOrange/15 border border-frOrange/30 flex items-center justify-center text-frOrange shrink-0">
@@ -206,14 +199,13 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-mono uppercase theme-text-muted mr-1" data-i18n="label_quick_picks">Quick Picks:</span>
-            <button data-fr-click="click-App-quickSelectCurated-blade-runner-2049" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Blade Runner 2049</button>
-            <button data-fr-click="click-App-quickSelectCurated-parasite" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Parasite</button>
-            <button data-fr-click="click-App-quickSelectCurated-in-the-mood-for-love" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">In the Mood for Love</button>
-            <button data-fr-click="click-App-quickSelectCurated-la-haine" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">La Haine</button>
-            <button data-fr-click="click-App-quickSelectCurated-dune-part-two" class="px-2.5 py-1 rounded-full theme-subcard hover:border-frOrange/50 text-[11px] font-semibold transition">Dune: Part Two</button>
-          </div>
+          <div class="fr-reel"><div class="fr-reel-heading"><h3 data-i18n="edition_reel">From the film shelf</h3><span>01 — 05</span></div><div class="fr-reel-grid">
+            <button type="button" aria-label="Blade Runner 2049" data-fr-click="click-App-quickSelectCurated-blade-runner-2049" class="fr-reel-film"><span class="fr-reel-art"><img src="assets/shelf/blade.svg" alt="" loading="lazy" width="400" height="300"><span class="fr-reel-number">01</span></span><span class="fr-reel-title">Blade Runner 2049</span><span class="fr-reel-year">2017 <span aria-hidden="true">↗</span></span></button>
+            <button type="button" aria-label="Parasite" data-fr-click="click-App-quickSelectCurated-parasite" class="fr-reel-film"><span class="fr-reel-art"><img src="assets/shelf/parasite.svg" alt="" loading="lazy" width="400" height="300"><span class="fr-reel-number">02</span></span><span class="fr-reel-title">Parasite</span><span class="fr-reel-year">2019 <span aria-hidden="true">↗</span></span></button>
+            <button type="button" aria-label="In the Mood for Love" data-fr-click="click-App-quickSelectCurated-in-the-mood-for-love" class="fr-reel-film"><span class="fr-reel-art"><img src="assets/shelf/mood.svg" alt="" loading="lazy" width="400" height="300"><span class="fr-reel-number">03</span></span><span class="fr-reel-title">In the Mood for Love</span><span class="fr-reel-year">2000 <span aria-hidden="true">↗</span></span></button>
+            <button type="button" aria-label="La Haine" data-fr-click="click-App-quickSelectCurated-la-haine" class="fr-reel-film"><span class="fr-reel-art"><img src="assets/shelf/haine.svg" alt="" loading="lazy" width="400" height="300"><span class="fr-reel-number">04</span></span><span class="fr-reel-title">La Haine</span><span class="fr-reel-year">1995 <span aria-hidden="true">↗</span></span></button>
+            <button type="button" aria-label="Dune: Part Two" data-fr-click="click-App-quickSelectCurated-dune-part-two" class="fr-reel-film"><span class="fr-reel-art"><img src="assets/shelf/dune.svg" alt="" loading="lazy" width="400" height="300"><span class="fr-reel-number">05</span></span><span class="fr-reel-title">Dune: Part Two</span><span class="fr-reel-year">2024 <span aria-hidden="true">↗</span></span></button>
+          </div></div>
 
           <div class="flex xl:hidden items-center gap-2 px-3 py-1 rounded-full theme-subcard text-[10px] font-mono">
             <span>BG Blur:</span>
@@ -671,13 +663,13 @@
                 </div>
 
                 <div class="text-[10px] font-mono tracking-widest uppercase text-slate-400 sm:self-end shrink-0">
-                  FrameRate • Studio
+                  framerate. / EDITION 02
                 </div>
               </div>
 
               <!-- Plain card metadata footer (decorative; not a game or a real ticket) -->
               <div id="cardMetaLine" class="relative z-10 bg-black/45 border-t border-white/15 px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-slate-300">
-                <span class="uppercase tracking-widest text-slate-400">FrameRate Review Card</span>
+                <span class="uppercase tracking-widest text-slate-400">THE FILM STUDIO · REVIEW</span>
                 <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <span id="cardMetaDate">Review date</span>
                   <span class="text-white/30">•</span>
@@ -754,7 +746,7 @@
     <section class="fr-auth-dialog glass-card" role="document">
       <div class="fr-auth-topline"></div>
       <header class="fr-auth-dialog-header">
-        <div class="fr-auth-brand-mark" aria-hidden="true">FR</div>
+        <img class="fr-auth-brand-mark fr-auth-newmark" src="assets/fr-mark.svg" alt="" width="48" height="48">
         <div class="min-w-0 flex-1">
           <p class="fr-auth-eyebrow">FRAMERATE STUDIO</p>
           <h2 id="frAuthTitle" class="text-xl font-black theme-text-primary">Your cinema, everywhere.</h2>
@@ -995,11 +987,11 @@
   <script src="vendor/supabase.js"></script>
   <script src="js/supabase-config.js"></script>
   <!-- Scripts -->
-  <script src="js/i18n.js"></script>
-  <script src="js/api.js?v=20261223-stability-1"></script>
+  <script src="js/i18n.js?v=20261223-edition2"></script>
+  <script src="js/api.js?v=20261223-edition2"></script>
   <script src="js/auth.js?v=20261223-stability-1"></script>
   <script src="js/library-store.js?v=20261223-stability-1"></script>
-  <script src="js/app.js?v=20261223-stability-1"></script>
+  <script src="js/app.js?v=20261223-edition2"></script>
   <script src="js/workspace-persistence.js?v=20261223-stability-1"></script>
   <script src="js/cinema-library.js"></script>
   <script src="js/modal-accessibility.js?v=20261031-hardening-1"></script>

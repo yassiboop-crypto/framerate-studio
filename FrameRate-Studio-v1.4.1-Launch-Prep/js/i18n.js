@@ -8,6 +8,13 @@ const I18n = {
 
   dictionary: {
     en: {
+      edition_label: "THE PERSONAL FILM STUDIO",
+      edition_hero1: "Cinema doesn't end",
+      edition_hero2: "at the credits.",
+      edition_description: "Your films, your thoughts, your taste. An independent space to remember what you watched and put your own point of view into words.",
+      edition_start: "Find a film",
+      edition_discover: "Discover something new",
+      edition_reel: "From the film shelf",
       nav_film: 'Film & Details',
       nav_rating: 'Rating & Verdict',
       nav_breakdown: 'Cinematic Breakdown',
@@ -73,6 +80,13 @@ const I18n = {
     },
 
     darija: {
+      edition_label: "ستوديو السينما ديالك",
+      edition_hero1: "السينما ما كتساليش",
+      edition_hero2: "مع الجينيريك.",
+      edition_description: "أفلامك، أفكارك والذوق ديالك. بلاصة خاصة باش تتفكر اللي تفرجتي فيه وتعبر على رأيك.",
+      edition_start: "قلب على فيلم",
+      edition_discover: "اكتشف فيلم جديد",
+      edition_reel: "من رف السينما",
       nav_film: 'الفيلم والتفاصيل',
       nav_rating: 'التقييم والحكم',
       nav_breakdown: 'التحليل السينمائي',
@@ -138,6 +152,13 @@ const I18n = {
     },
 
     ar: {
+      edition_label: "استوديو السينما الشخصي",
+      edition_hero1: "السينما لا تنتهي",
+      edition_hero2: "عند شارة النهاية.",
+      edition_description: "أفلامك وأفكارك وذوقك. مساحة خاصة لتوثيق ما شاهدته والتعبير عن وجهة نظرك.",
+      edition_start: "ابحث عن فيلم",
+      edition_discover: "اكتشف فيلماً جديداً",
+      edition_reel: "من رف الأفلام",
       nav_film: 'الفيلم والتفاصيل',
       nav_rating: 'التقييم والحكم',
       nav_breakdown: 'التفكيك السينمائي',
@@ -203,6 +224,13 @@ const I18n = {
     },
 
     fr: {
+      edition_label: "LE STUDIO DE CINÉMA PERSONNEL",
+      edition_hero1: "Le cinéma ne finit pas",
+      edition_hero2: "au générique.",
+      edition_description: "Vos films, vos pensées, vos goûts. Un espace indépendant pour garder une trace de vos séances et exprimer votre regard.",
+      edition_start: "Trouver un film",
+      edition_discover: "Découvrir un film",
+      edition_reel: "Sur les étagères",
       nav_film: 'Film & Détails',
       nav_rating: 'Note & Verdict',
       nav_breakdown: 'Analyse Cinéma',
@@ -268,6 +296,13 @@ const I18n = {
     },
 
     es: {
+      edition_label: "TU ESTUDIO DE CINE",
+      edition_hero1: "El cine no termina",
+      edition_hero2: "con los créditos.",
+      edition_description: "Tus películas, tus ideas, tus gustos. Un espacio independiente para recordar lo que has visto y expresar tu mirada.",
+      edition_start: "Buscar película",
+      edition_discover: "Descubrir otra película",
+      edition_reel: "De la filmoteca",
       nav_film: 'Película y Detalles',
       nav_rating: 'Nota y Veredicto',
       nav_breakdown: 'Análisis',
@@ -333,6 +368,13 @@ const I18n = {
     },
 
     de: {
+      edition_label: "DEIN PERSÖNLICHES FILMSTUDIO",
+      edition_hero1: "Kino endet nicht",
+      edition_hero2: "mit dem Abspann.",
+      edition_description: "Deine Filme, Gedanken und Vorlieben. Ein eigener Ort für Filmerinnerungen und deine Sichtweise.",
+      edition_start: "Film finden",
+      edition_discover: "Neues entdecken",
+      edition_reel: "Aus dem Filmregal",
       nav_film: 'Film & Details',
       nav_rating: 'Wertung & Fazit',
       nav_breakdown: 'Filmanalyse',
@@ -398,6 +440,13 @@ const I18n = {
     },
 
     it: {
+      edition_label: "IL TUO STUDIO DI CINEMA",
+      edition_hero1: "Il cinema non finisce",
+      edition_hero2: "con i titoli di coda.",
+      edition_description: "I tuoi film, i tuoi pensieri, i tuoi gusti. Uno spazio indipendente per ricordare ciò che hai visto ed esprimere il tuo punto di vista.",
+      edition_start: "Trova un film",
+      edition_discover: "Scopri un nuovo film",
+      edition_reel: "Dalla cineteca",
       nav_film: 'Film e Dettagli',
       nav_rating: 'Voto e Verdetto',
       nav_breakdown: 'Analisi Critica',

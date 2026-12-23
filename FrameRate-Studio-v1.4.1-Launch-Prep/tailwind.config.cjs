@@ -4,14 +4,14 @@ module.exports = {
       theme: {
         extend: {
           colors: {
-            noir: '#07080a',
-            surface: '#0f1217',
-            card: '#151922',
-            border: '#232b38',
-            frOrange: '#ff5522',
-            frAmber: '#ff8000',
-            frBlueLight: '#40bcf4',
-            frBlueDark: '#365d7e',
+            noir: '#111219',
+            surface: '#191b24',
+            card: '#22232e',
+            border: '#323541',
+            frOrange: '#7762db',
+            frAmber: '#9279e5',
+            frBlueLight: '#a3c6bd',
+            frBlueDark: '#46506c',
             lbGreen: '#00e054'
           },
           fontFamily: {

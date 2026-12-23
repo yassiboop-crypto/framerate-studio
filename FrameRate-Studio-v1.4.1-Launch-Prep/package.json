@@ -1,8 +1,8 @@
 {
   "name": "framerate-studio",
-  "version": "1.4.1",
+  "version": "2.0.0",
   "private": true,
-  "description": "FrameRate Studio static web app and Supabase Edge Functions \u2014 launch-preparation release for desktop and mobile",
+  "description": "FrameRate Studio — Edition 02, personal cinema workspace",
   "devDependencies": {
     "@supabase/supabase-js": "2.121.0",
     "jszip": "3.10.1",

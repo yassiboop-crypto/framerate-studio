@@ -678,28 +678,28 @@ const Api = {
     ctx.fillStyle = 'rgba(7, 8, 10, 0.82)';
     this.drawRoundedRect(ctx, wmX, wmY, wmW, wmH, 24);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 85, 34, 0.55)';
+    ctx.strokeStyle = 'rgba(119,98,219, 0.55)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Orange dot icon inside watermark
     ctx.beginPath();
     ctx.arc(wmX + 26, wmY + wmH / 2, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#ff5522';
+    ctx.fillStyle = '#7762db';
     ctx.fill();
 
     // Watermark text: FrameRate • STUDIO
     ctx.textAlign = 'left';
     ctx.font = '900 20px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('Frame', wmX + 42, wmY + 31);
-    const frameW = ctx.measureText('Frame').width;
-    ctx.fillStyle = '#ff5522';
-    ctx.fillText('Rate', wmX + 42 + frameW, wmY + 31);
-    const rateW = ctx.measureText('Rate').width;
+    ctx.fillText('frame', wmX + 42, wmY + 31);
+    const frameW = ctx.measureText('frame').width;
+    ctx.fillStyle = '#7762db';
+    ctx.fillText('rate.', wmX + 42 + frameW, wmY + 31);
+    const rateW = ctx.measureText('rate.').width;
     ctx.font = '700 13px "JetBrains Mono", monospace';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText(' • STUDIO', wmX + 44 + frameW + rateW, wmY + 30);
+    ctx.fillText(' / STUDIO', wmX + 44 + frameW + rateW, wmY + 30);
     ctx.restore();
 
     return canvas;
