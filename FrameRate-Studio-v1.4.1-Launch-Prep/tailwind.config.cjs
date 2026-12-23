@@ -4,18 +4,18 @@ module.exports = {
       theme: {
         extend: {
           colors: {
-            noir: '#07080a',
-            surface: '#0f1217',
-            card: '#151922',
-            border: '#232b38',
-            frOrange: '#ff5522',
-            frAmber: '#ff8000',
-            frBlueLight: '#40bcf4',
-            frBlueDark: '#365d7e',
+            noir: '#111219',
+            surface: '#191b24',
+            card: '#22232e',
+            border: '#323541',
+            frOrange: '#367cdd',
+            frAmber: '#6698ed',
+            frBlueLight: '#88b9f0',
+            frBlueDark: '#46506c',
             lbGreen: '#00e054'
           },
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Alexandria', 'sans-serif'],
+            sans: ['Manrope Variable', 'Alexandria Variable', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           }
         }
