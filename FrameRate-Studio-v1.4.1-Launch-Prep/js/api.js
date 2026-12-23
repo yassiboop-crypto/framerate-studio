@@ -616,7 +616,7 @@ const Api = {
 
     // Film Title
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 48px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '900 48px "Manrope Variable", sans-serif';
     ctx.fillText(`${f.title} (${f.year || ''})`, anchorX, curY, maxTextW);
 
     // Director & Format Subline
@@ -632,7 +632,7 @@ const Api = {
     const starsStr = window.App ? window.App.formatStarAscii(st.rating) : '★★★★';
     const numStr = st.rating ? ` ${st.rating.toFixed(1)}/5` : '';
     ctx.fillStyle = '#00e054';
-    ctx.font = '900 38px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '900 38px "Manrope Variable", sans-serif';
     const likedStr = st.liked ? '   ♥ LIKED' : '';
     ctx.fillText(`${starsStr}${numStr}${likedStr}`, anchorX, curY);
 
@@ -640,7 +640,7 @@ const Api = {
     curY += 56;
     const rawQuote = (document.getElementById('cardQuotePreview')?.textContent || '').trim();
     ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'italic 500 26px "Plus Jakarta Sans", sans-serif';
+    ctx.font = 'italic 500 26px "Manrope Variable", sans-serif';
 
     const words = rawQuote.split(/\s+/);
     let line = '';
@@ -678,23 +678,23 @@ const Api = {
     ctx.fillStyle = 'rgba(7, 8, 10, 0.82)';
     this.drawRoundedRect(ctx, wmX, wmY, wmW, wmH, 24);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(119,98,219, 0.55)';
+    ctx.strokeStyle = 'rgba(54,124,221, 0.55)';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // Orange dot icon inside watermark
     ctx.beginPath();
     ctx.arc(wmX + 26, wmY + wmH / 2, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#7762db';
+    ctx.fillStyle = '#367cdd';
     ctx.fill();
 
     // Watermark text: FrameRate • STUDIO
     ctx.textAlign = 'left';
-    ctx.font = '900 20px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '900 20px "Manrope Variable", sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('frame', wmX + 42, wmY + 31);
     const frameW = ctx.measureText('frame').width;
-    ctx.fillStyle = '#7762db';
+    ctx.fillStyle = '#367cdd';
     ctx.fillText('rate.', wmX + 42 + frameW, wmY + 31);
     const rateW = ctx.measureText('rate.').width;
     ctx.font = '700 13px "JetBrains Mono", monospace';

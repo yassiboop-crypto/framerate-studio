@@ -26,7 +26,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Verify reproducible browser assets
         working-directory: FrameRate-Studio-v1.4.1-Launch-Prep
-        run: npm run build:assets && git diff --exit-code -- css/tailwind.generated.css vendor/
+        run: npm run build:assets && git diff --exit-code -- css/tailwind.generated.css css/local-fonts.css vendor/
       - name: Run project checks and regression tests
         working-directory: FrameRate-Studio-v1.4.1-Launch-Prep
         run: npm run check

@@ -132,6 +132,26 @@ const App = {
     this.initCursorExperience();
     this.initGlobalHoverEffects();
     this.initShareSheetKeyboardSupport();
+    // Curated picks remain usable when the remote artwork CDN is unavailable.
+    const shelfArt = Object.freeze({
+      'blade-runner-2049': 'blade', 'parasite': 'parasite',
+      'in-the-mood-for-love': 'mood', 'la-haine': 'haine', 'dune-part-two': 'dune'
+    });
+    for (const id of ['filmPosterImg', 'miniBarPoster', 'cardPosterImg', 'frShareFilmPoster']) {
+      const img = document.getElementById(id);
+      if (!img) continue;
+      img.addEventListener('error', () => {
+        const film = this.state.film;
+        const slug = film?.curatedSlug;
+        if (!film || !slug || !Object.hasOwn(shelfArt, slug)) return;
+        const fallback = 'assets/shelf/' + shelfArt[slug] + '.svg';
+        if (img.getAttribute('src') !== fallback) {
+          img.alt = 'Original shelf artwork for ' + film.title;
+          img.src = fallback;
+        }
+      });
+    }
+
 
     // Deep link from Taste Lab: wait until workspace restoration finishes,
     // otherwise the previous saved film can overwrite the user's selection.
@@ -771,6 +791,7 @@ const App = {
     stage?.classList.remove('hidden');
     document.getElementById('searchResultsGrid')?.classList.add('hidden');
 
+    document.getElementById('filmPosterImg').alt = 'Poster for ' + details.title;
     document.getElementById('filmPosterImg').src = details.poster;
     document.getElementById('filmTitleHeading').textContent = details.title;
     document.getElementById('filmYearBadge').textContent = details.year;
@@ -2687,7 +2708,7 @@ const App = {
   arcadePosterFallbackMarkup() {
     return `<div class="fr-arcade-poster-fallback hidden" aria-hidden="true">
       <svg viewBox="0 0 80 100" width="58" height="72" focusable="false" aria-hidden="true">
-        <defs><linearGradient id="frPosterFallbackMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9bdff"/><stop offset=".48" stop-color="#7762db"/><stop offset="1" stop-color="#302263"/></linearGradient></defs>
+        <defs><linearGradient id="frPosterFallbackMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9bdff"/><stop offset=".48" stop-color="#367cdd"/><stop offset="1" stop-color="#302263"/></linearGradient></defs>
         <rect x="10" y="7" width="60" height="86" rx="7" fill="#101318" stroke="url(#frPosterFallbackMetal)" stroke-width="2"/>
         <path d="M22 23h36M22 31h28M22 39h32" stroke="#ff9a65" stroke-width="2" stroke-linecap="round" opacity=".7"/>
         <path d="M24 70l12-15 9 10 7-8 7 13z" fill="url(#frPosterFallbackMetal)" opacity=".9"/>
@@ -3527,7 +3548,7 @@ const App = {
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
-    ctx.font = '900 48px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '900 48px "Manrope Variable", sans-serif';
     ctx.fillText(`${f.title} (${f.year || ''})`, textX, curY, maxW);
 
     curY += 38;
@@ -3539,20 +3560,20 @@ const App = {
     const starsStr = this.formatStarAscii(this.state.rating);
     const numStr = this.state.rating ? ` ${this.state.rating.toFixed(1)}/5` : '';
     ctx.fillStyle = '#00e054';
-    ctx.font = '900 38px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '900 38px "Manrope Variable", sans-serif';
     ctx.fillText(`${starsStr}${numStr}`, textX, curY);
 
     if (this.state.liked) {
       const starsW = ctx.measureText(`${starsStr}${numStr}`).width;
-      ctx.fillStyle = '#9b85ed';
-      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#6698ed';
+      ctx.font = '800 26px "Manrope Variable", sans-serif';
       ctx.fillText('  ♥ Liked', textX + starsW + 12, curY - 3);
     }
 
     curY += 54;
     const rawQuote = (document.getElementById('cardQuotePreview')?.textContent || '').trim();
     ctx.fillStyle = '#f1f5f9';
-    ctx.font = 'italic 500 26px "Plus Jakarta Sans", sans-serif';
+    ctx.font = 'italic 500 26px "Manrope Variable", sans-serif';
 
     const words = rawQuote.split(/\s+/);
     let line = '';
@@ -3598,20 +3619,20 @@ const App = {
     ctx.fillStyle = 'rgba(12, 15, 22, 0.9)';
     this.drawRoundBox(ctx, wmX, wmY, wmW, wmH, 25);
     ctx.fill();
-    ctx.strokeStyle = '#7762db';
+    ctx.strokeStyle = '#367cdd';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(wmX + 28, wmY + wmH / 2, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#7762db';
+    ctx.fillStyle = '#367cdd';
     ctx.fill();
 
-    ctx.font = '900 22px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '900 22px "Manrope Variable", sans-serif';
     ctx.fillStyle = '#ffffff';
     ctx.fillText('frame', wmX + 44, wmY + 32);
     const fw = ctx.measureText('frame').width;
-    ctx.fillStyle = '#7762db';
+    ctx.fillStyle = '#367cdd';
     ctx.fillText('rate.', wmX + 44 + fw, wmY + 32);
     const rw = ctx.measureText('rate.').width;
     ctx.font = '700 14px "JetBrains Mono", monospace';

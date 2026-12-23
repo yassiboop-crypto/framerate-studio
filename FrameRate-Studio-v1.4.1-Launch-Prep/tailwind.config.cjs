@@ -8,14 +8,14 @@ module.exports = {
             surface: '#191b24',
             card: '#22232e',
             border: '#323541',
-            frOrange: '#7762db',
-            frAmber: '#9279e5',
-            frBlueLight: '#a3c6bd',
+            frOrange: '#367cdd',
+            frAmber: '#6698ed',
+            frBlueLight: '#88b9f0',
             frBlueDark: '#46506c',
             lbGreen: '#00e054'
           },
           fontFamily: {
-            sans: ['Plus Jakarta Sans', 'Alexandria', 'sans-serif'],
+            sans: ['Manrope Variable', 'Alexandria Variable', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           }
         }

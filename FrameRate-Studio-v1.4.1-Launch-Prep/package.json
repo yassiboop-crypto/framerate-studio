@@ -1,9 +1,11 @@
 {
   "name": "framerate-studio",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "FrameRate Studio — Edition 02, personal cinema workspace",
+  "description": "FrameRate 3.0 — personal cinema workspace, responsive application shell",
   "devDependencies": {
+    "@fontsource-variable/alexandria": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
     "@supabase/supabase-js": "2.121.0",
     "jszip": "3.10.1",
     "supabase": "^2.122.0",
